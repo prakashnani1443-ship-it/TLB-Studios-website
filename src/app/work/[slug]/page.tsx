@@ -58,7 +58,6 @@ export default async function WorkDetailPage({ params }: PageProps) {
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            { label: "Work", href: "/#work" },
             { label: item.title },
           ]}
         />
@@ -212,21 +211,21 @@ export default async function WorkDetailPage({ params }: PageProps) {
             </p>
           </div>
           <Link
-            href="/#contact"
+            href="/#demo"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink transition-transform hover:scale-[1.03]"
           >
-            Start a Project
+            Get a Demo
             <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
 
         <div className="mt-10">
           <Link
-            href="/#work"
+            href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-accent"
           >
             <ArrowRightIcon className="h-4 w-4 rotate-180" />
-            Back to Work
+            Back to home
           </Link>
         </div>
       </div>

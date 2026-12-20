@@ -1,202 +1,27 @@
-// Central content config for the TLB Studios marketing site.
-// Update copy, links, and placeholders here rather than inside components.
+// Brand, contact and project data shared across routes.
+// Homepage copy lives in home-content.ts.
 
 export const site = {
   name: "TLB Studios",
   tagline: "Think. Learn. Build.",
-  eyebrow: "Creative Technology for Modern Business",
+  title: "TLB Studios: websites and enquiry flows for Hyderabad businesses",
   description:
-    "TLB Studios is a Hyderabad-based creative technology, media, advertising, automation, and business operations studio helping businesses improve their digital presence, content, communication, growth, and daily operations through practical systems.",
+    "We help Hyderabad businesses turn manual enquiries, follow-ups and online gaps into simple digital workflows. Websites, enquiry flows, Telugu-English reels and automation.",
   url: "https://tlb-studios-website.vercel.app",
-  location: "Hyderabad, Telangana",
+  location: "Secunderabad, Hyderabad",
   tlbOsUrl: "https://tlb-os.vercel.app",
 };
 
 export const contact = {
   email: "tlbstudios59@gmail.com",
-  phone: "+91 93901 96517",
-  phoneHref: "tel:+919390196517",
   whatsapp: "https://wa.me/919390196517",
-  whatsappDisplay: "+91 93901 96517",
-  responseTime: "We typically respond within 1–2 business days.",
+  instagram: "https://www.instagram.com/tlbstudios__/",
+  instagramHandle: "@tlbstudios__",
 };
 
-export const socials = {
-  instagram:
-    "https://www.instagram.com/nanipvt05?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==",
-  linkedin: "https://www.linkedin.com/in/prakash-nani-840646220",
-};
-
-export type NavLink = { label: string; href: string };
-
-export const navLinks: NavLink[] = [
-  { label: "Services", href: "/#services" },
-  { label: "Work", href: "/#work" },
-  { label: "Systems", href: "/#tlb-os" },
-  { label: "About", href: "/#about" },
-];
-
-export type Service = {
-  id: string;
-  title: string;
-  description: string;
-  items: string[];
-  /** Optional cover visual — used only where a real/concept asset exists. */
-  image?: GalleryImage;
-  /** false hides this service from the homepage grid without deleting it. */
-  homepage?: boolean;
-};
-
-export const services: Service[] = [
-  {
-    id: "ai-automation",
-    title: "AI Automation",
-    description:
-      "Practical AI-assisted systems that remove repetitive work and support faster decisions.",
-    items: [
-      "AI-assisted workflows",
-      "Repetitive task automation",
-      "Internal tools",
-      "Business process automation",
-    ],
-  },
-  {
-    id: "websites-digital-systems",
-    title: "Websites & Digital Systems",
-    description:
-      "Modern web platforms built for clarity, trust, and everyday business use.",
-    items: [
-      "Business websites",
-      "Landing pages",
-      "Dashboards",
-      "Client portals",
-      "Internal operational tools",
-    ],
-  },
-  {
-    id: "social-media-content",
-    title: "Social Media & Content",
-    description:
-      "Structured content systems that keep publishing consistent and organized.",
-    items: [
-      "Content strategy",
-      "Reels and campaign creatives",
-      "Caption and hashtag workflows",
-      "Publishing preparation",
-      "Content calendars",
-    ],
-    // Folded into Advertising & Growth on the homepage — kept here for the
-    // contact form and any future standalone listing.
-    homepage: false,
-  },
-  {
-    id: "branding-visual-design",
-    title: "Branding & Visual Design",
-    description:
-      "Visual identity work that gives a business a clear, consistent presence.",
-    items: [
-      "Brand identity",
-      "Posters",
-      "Social creatives",
-      "Campaign assets",
-      "Visual direction",
-    ],
-  },
-  {
-    id: "photography-media",
-    title: "Photography & Media",
-    description:
-      "On-ground media production for events, business, and everyday brand needs.",
-    items: [
-      "Wedding photography",
-      "Events",
-      "Business shoots",
-      "Product visuals",
-      "Media production",
-    ],
-    homepage: false,
-  },
-  {
-    id: "business-operations-automation",
-    title: "Business Automation & Systems",
-    description:
-      "Operational systems that keep daily business processes organized and trackable.",
-    items: [
-      "Forms",
-      "Schedules",
-      "Vendor tracking",
-      "Communication workflows",
-      "Dashboards",
-      "Reports",
-      "Daily operational systems",
-    ],
-  },
-  {
-    id: "advertising-growth",
-    title: "Advertising & Growth",
-    description:
-      "Performance-focused advertising campaigns designed to help businesses reach the right audience, generate leads, and support measurable growth.",
-    items: [
-      "Meta Ads",
-      "Google Ads",
-      "Lead Generation",
-      "Retargeting",
-      "Campaign Creative Design",
-      "Social Content Strategy",
-      "Performance Reporting",
-    ],
-    image: {
-      id: "advertising-growth-cover",
-      label: "Advertising & Growth — concept visual",
-      src: "/images/generated-concepts/advertising-growth-cover.png",
-    },
-  },
-];
-
-export type Solution = {
-  id: string;
-  title: string;
-  description: string;
-};
-
-export const solutions: Solution[] = [
-  {
-    id: "tlb-os",
-    title: "TLB-OS",
-    description:
-      "Internal CRM and operating system for clients, projects, tasks, authentication, and daily business management.",
-  },
-  {
-    id: "business-websites",
-    title: "Business Websites",
-    description:
-      "Fast, modern, responsive websites focused on trust, clarity, and conversion.",
-  },
-  {
-    id: "content-creation-automation",
-    title: "Content Creation Automation",
-    description:
-      "Title-to-caption workflows, hashtag generation, approval preparation, content calendar management, and social publishing support.",
-  },
-  {
-    id: "hostel-operations-systems",
-    title: "Hostel Operations Systems",
-    description:
-      "Resident food voting, menu planning, parent communication, vendor management, purchase schedules, complaints, and daily operations dashboards.",
-  },
-  {
-    id: "vendor-schedule-management",
-    title: "Vendor & Schedule Management",
-    description:
-      "Vendor records, contact organization, supply schedules, order tracking, delivery planning, and recurring operational tasks.",
-  },
-  {
-    id: "marketing-advertising-systems",
-    title: "Marketing & Advertising Systems",
-    description:
-      "Campaign strategy, ad creatives, audience targeting, lead capture, WhatsApp communication, and performance tracking in one connected system.",
-  },
-];
+export function whatsappLink(message: string) {
+  return `${contact.whatsapp}?text=${encodeURIComponent(message)}`;
+}
 
 export type GalleryImage = {
   id: string;
@@ -403,68 +228,6 @@ export const work: WorkItem[] = [
     tools: ["Website platform", "Lead tracking system", "Communication tools"],
   },
 ];
-
-export type ProcessStep = {
-  step: string;
-  title: string;
-  description: string;
-};
-
-export const process: ProcessStep[] = [
-  {
-    step: "01",
-    title: "Discover",
-    description:
-      "Understand the business, audience, and real operational needs before any design or build work begins.",
-  },
-  {
-    step: "02",
-    title: "Plan",
-    description:
-      "Map the structure, priorities, and system requirements into a clear, actionable plan.",
-  },
-  {
-    step: "03",
-    title: "Build",
-    description:
-      "Design and develop the website, content system, or tool with attention to detail and function.",
-  },
-  {
-    step: "04",
-    title: "Improve",
-    description:
-      "Refine based on real usage, feedback, and evolving business needs.",
-  },
-];
-
-export const aboutValues = [
-  "Strategy before execution",
-  "Creative work backed by systems",
-  "Built for real business use",
-];
-
-export type ServiceOption = { value: string; label: string };
-
-export const serviceOptions: ServiceOption[] = [
-  { value: "ai-automation", label: "AI Automation" },
-  { value: "websites-digital-systems", label: "Websites & Digital Systems" },
-  { value: "social-media-content", label: "Social Media & Content" },
-  { value: "branding-visual-design", label: "Branding & Visual Design" },
-  { value: "photography-media", label: "Photography & Media" },
-  { value: "business-operations", label: "Business Operations & Automation" },
-  { value: "advertising-growth", label: "Advertising & Growth" },
-  { value: "other", label: "Something else" },
-];
-
-export const footerLinks = {
-  services: services
-    .filter((s) => s.homepage !== false)
-    .map((s) => ({ label: s.title, href: "/#services" })),
-  solutions: [
-    { label: "TLB-OS", href: "/#tlb-os" },
-    { label: "Advertising & Growth", href: "/#advertising" },
-  ],
-};
 
 export function getWorkItem(id: string) {
   return work.find((item) => item.id === id);

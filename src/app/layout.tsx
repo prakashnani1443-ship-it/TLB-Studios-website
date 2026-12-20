@@ -1,41 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Hind_Guntur, Inter, Kalam, Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { site } from "@/lib/site-config";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import GridBackdrop from "@/components/decor/GridBackdrop";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+// Wordmark only: the official logo is set in Sora.
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "700"], preload: false });
+const telugu = Hind_Guntur({ variable: "--font-telugu", subsets: ["telugu"], weight: ["700"], preload: false });
+const kalam = Kalam({ variable: "--font-hand", subsets: ["latin"], weight: ["400"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "TLB Studios | Think. Learn. Build.",
+    default: site.title,
     template: "%s | TLB Studios",
   },
-  description:
-    "TLB Studios is a Hyderabad, Telangana creative technology, media, automation, and business operations studio — websites, AI automation, content, branding, photography, and operational systems for local businesses and startups.",
-  keywords: [
-    "TLB Studios",
-    "Hyderabad creative agency",
-    "Telangana web design",
-    "AI automation Hyderabad",
-    "business automation studio",
-    "content creation agency Hyderabad",
-  ],
+  description: site.description,
   authors: [{ name: "TLB Studios" }],
   alternates: {
     canonical: "/",
@@ -53,23 +36,21 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: site.url,
     siteName: site.name,
-    title: "TLB Studios | Think. Learn. Build.",
-    description:
-      "Creative technology, media, automation, and business operations for local businesses, startups, and personal brands in Hyderabad, Telangana.",
+    title: site.title,
+    description: site.description,
     images: [
       {
         url: "/images/brand/og-image.png",
         width: 1200,
         height: 630,
-        alt: "TLB Studios — Think. Learn. Build.",
+        alt: "Websites, Enquiry Flows & Digital Systems for Growing Businesses. TLB Studios, Secunderabad, Hyderabad.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TLB Studios | Think. Learn. Build.",
-    description:
-      "Creative technology, media, automation, and business operations for local businesses, startups, and personal brands in Hyderabad, Telangana.",
+    title: site.title,
+    description: site.description,
     images: ["/images/brand/og-image.png"],
   },
   robots: {
@@ -81,7 +62,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#05070c",
+  themeColor: "#0b0f14",
 };
 
 export default function RootLayout({
@@ -92,10 +73,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${inter.variable} ${sora.variable} ${telugu.variable} ${kalam.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-ink text-foreground font-sans">
-        <GridBackdrop />
+      <body className="min-h-dvh flex flex-col bg-ink text-foreground font-sans">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-ink"

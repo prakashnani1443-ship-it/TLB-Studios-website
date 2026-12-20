@@ -9,7 +9,7 @@ type StatusBadgeProps = {
 const statusColor: Record<string, string> = {
   Live: "bg-accent",
   Active: "bg-accent",
-  "In Development": "bg-violet",
+  "In Development": "bg-foreground",
   Planned: "bg-muted",
 };
 
