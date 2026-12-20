@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/motion/Reveal";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
@@ -7,28 +10,36 @@ import { SketchUnderline } from "@/components/decor/Sketch";
 import { work } from "@/lib/site-config";
 import { ArrowRightIcon } from "@/components/icons";
 
+const MotionLink = motion.create(Link);
+const featuredWork = work.filter((item) => item.featured);
+
 export default function Work() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="work" className="scroll-mt-16 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="relative">
           <SectionHeading
-            index="03"
+            index="02"
             eyebrow="Selected Work"
-            title="Projects across products, clients, and internal systems"
-            description="A mix of live builds and planned systems. Every project card and detail page shows its current type and status."
+            title="A few systems and projects worth a closer look"
+            description="A mix of internal products, automation systems, and client work. Every project page shows its current type and status."
           />
           <SketchUnderline className="pointer-events-none absolute -bottom-3 left-0 hidden h-3 w-44 text-accent/40 sm:block" />
         </div>
 
         <div className="mt-16 flex flex-col gap-16 sm:gap-20">
-          {work.map((item, i) => {
+          {featuredWork.map((item, i) => {
             const reversed = i % 2 === 1;
             const cover = item.images.cover;
             return (
               <Reveal key={item.id} delay={0.05}>
-                <Link
+                <MotionLink
                   href={`/work/${item.id}`}
+                  whileHover={reduceMotion ? undefined : { y: -6 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
                   className="group grid grid-cols-1 items-center gap-8 rounded-2xl focus-visible:outline-none lg:grid-cols-2 lg:gap-14"
                 >
                   <div
@@ -38,7 +49,7 @@ export default function Work() {
                   >
                     <span
                       aria-hidden="true"
-                      className="font-syne absolute -top-6 left-4 z-10 select-none text-8xl font-extrabold text-foreground/[0.06] sm:text-9xl"
+                      className="font-display absolute -top-6 left-4 z-10 select-none text-8xl font-extrabold text-foreground/[0.06] sm:text-9xl"
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -70,7 +81,7 @@ export default function Work() {
                       <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
-                </Link>
+                </MotionLink>
               </Reveal>
             );
           })}

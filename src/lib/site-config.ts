@@ -4,7 +4,7 @@
 export const site = {
   name: "TLB Studios",
   tagline: "Think. Learn. Build.",
-  eyebrow: "Creative Technology, Media & Business Operations",
+  eyebrow: "Creative Technology for Modern Business",
   description:
     "TLB Studios is a Hyderabad-based creative technology, media, advertising, automation, and business operations studio helping businesses improve their digital presence, content, communication, growth, and daily operations through practical systems.",
   url: "https://tlb-studios-website.vercel.app",
@@ -30,12 +30,10 @@ export const socials = {
 export type NavLink = { label: string; href: string };
 
 export const navLinks: NavLink[] = [
-  { label: "Home", href: "/" },
   { label: "Services", href: "/#services" },
-  { label: "Solutions", href: "/#solutions" },
   { label: "Work", href: "/#work" },
+  { label: "Systems", href: "/#tlb-os" },
   { label: "About", href: "/#about" },
-  { label: "Contact", href: "/#contact" },
 ];
 
 export type Service = {
@@ -45,6 +43,8 @@ export type Service = {
   items: string[];
   /** Optional cover visual — used only where a real/concept asset exists. */
   image?: GalleryImage;
+  /** false hides this service from the homepage grid without deleting it. */
+  homepage?: boolean;
 };
 
 export const services: Service[] = [
@@ -85,6 +85,9 @@ export const services: Service[] = [
       "Publishing preparation",
       "Content calendars",
     ],
+    // Folded into Advertising & Growth on the homepage — kept here for the
+    // contact form and any future standalone listing.
+    homepage: false,
   },
   {
     id: "branding-visual-design",
@@ -111,10 +114,11 @@ export const services: Service[] = [
       "Product visuals",
       "Media production",
     ],
+    homepage: false,
   },
   {
     id: "business-operations-automation",
-    title: "Business Operations & Automation",
+    title: "Business Automation & Systems",
     description:
       "Operational systems that keep daily business processes organized and trackable.",
     items: [
@@ -138,6 +142,7 @@ export const services: Service[] = [
       "Lead Generation",
       "Retargeting",
       "Campaign Creative Design",
+      "Social Content Strategy",
       "Performance Reporting",
     ],
     image: {
@@ -238,6 +243,9 @@ export type WorkItem = {
   imageFolder: string;
   images: ProjectImages;
   tools: string[];
+  /** true surfaces this project in the homepage Selected Work section.
+   * All projects keep their route and data either way. */
+  featured?: boolean;
 };
 
 export const work: WorkItem[] = [
@@ -271,6 +279,7 @@ export const work: WorkItem[] = [
       gallery: [projectImage("tlb-os", "landing", "Login / landing screen")],
     },
     tools: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
+    featured: true,
   },
   {
     id: "hostel-operations-system",
@@ -330,6 +339,7 @@ export const work: WorkItem[] = [
       gallery: [],
     },
     tools: ["Automation workflow tools", "AI-assisted content generation", "Calendar interface"],
+    featured: true,
   },
   {
     id: "alex-celebrity-hair-stylist",
@@ -361,6 +371,8 @@ export const work: WorkItem[] = [
       ],
     },
     tools: ["Website platform", "Content production tools", "Social scheduling"],
+    // Archived case study — not shown on the homepage Work section.
+    featured: false,
   },
   {
     id: "dental-clinic-digital-system",
@@ -445,8 +457,13 @@ export const serviceOptions: ServiceOption[] = [
 ];
 
 export const footerLinks = {
-  services: services.map((s) => ({ label: s.title, href: "/#services" })),
-  solutions: solutions.map((s) => ({ label: s.title, href: "/#solutions" })),
+  services: services
+    .filter((s) => s.homepage !== false)
+    .map((s) => ({ label: s.title, href: "/#services" })),
+  solutions: [
+    { label: "TLB-OS", href: "/#tlb-os" },
+    { label: "Advertising & Growth", href: "/#advertising" },
+  ],
 };
 
 export function getWorkItem(id: string) {

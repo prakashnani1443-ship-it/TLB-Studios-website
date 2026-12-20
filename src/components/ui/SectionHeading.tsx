@@ -28,7 +28,7 @@ export default function SectionHeading({
       {index ? (
         <span
           aria-hidden="true"
-          className={`font-syne pointer-events-none absolute -top-8 select-none text-7xl font-extrabold text-foreground/5 sm:text-8xl ${
+          className={`font-display pointer-events-none absolute -top-8 select-none text-7xl font-extrabold text-foreground/5 sm:text-8xl ${
             isCenter ? "left-1/2 -translate-x-1/2" : "-left-1 sm:-left-3"
           }`}
         >

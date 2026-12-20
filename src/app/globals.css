@@ -7,8 +7,8 @@
   --foreground: #e7edf7;
   --muted: #93a1b8;
   --border: #1c2740;
-  --accent: #2dd4bf;
-  --accent-2: #22d3ee;
+  --accent: #22d3ee;
+  --accent-2: #2dd4bf;
   --violet: #8b5cf6;
 }
 
@@ -23,7 +23,7 @@
   --color-accent-2: var(--accent-2);
   --color-violet: var(--violet);
 
-  --font-syne: var(--font-syne);
+  --font-display: var(--font-space-grotesk);
   --font-heading: var(--font-space-grotesk);
   --font-sans: var(--font-inter);
 }
@@ -62,4 +62,11 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Faint site-wide film-grain texture — cinematic, not decorative noise. */
+.bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  mix-blend-mode: overlay;
 }

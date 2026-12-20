@@ -1,17 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Space_Grotesk, Inter } from "next/font/google";
+import { Space_Grotesk, Inter } from "next/font/google";
 import { site } from "@/lib/site-config";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GridBackdrop from "@/components/decor/GridBackdrop";
 import "./globals.css";
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -99,7 +92,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ink text-foreground font-sans">
         <GridBackdrop />

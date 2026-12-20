@@ -6,13 +6,14 @@ import {
   footerLinks,
 } from "@/lib/site-config";
 import { InstagramIcon, LinkedInIcon, MailIcon } from "@/components/icons";
+import Reveal from "@/components/motion/Reveal";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <Reveal y={12} className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="font-heading text-lg font-semibold text-foreground">
@@ -106,7 +107,7 @@ export default function Footer() {
           <p>© {year} TLB Studios. All rights reserved.</p>
           <p>{site.location}</p>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

@@ -4,10 +4,7 @@ import { SketchAnnotationCircle } from "@/components/decor/Sketch";
 
 export default function About() {
   return (
-    <section
-      id="about"
-      className="scroll-mt-16 border-y border-border bg-surface/40 py-20 sm:py-28"
-    >
+    <section id="about" className="scroll-mt-16 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <Reveal>

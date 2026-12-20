@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 
 // A single controlled teal-to-violet accent trail — used once in the hero.
 export default function LightTrail() {
@@ -16,8 +16,8 @@ export default function LightTrail() {
     >
       <defs>
         <linearGradient id="tlb-trail" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0" />
-          <stop offset="45%" stopColor="#2dd4bf" stopOpacity="0.6" />
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="45%" stopColor="#22d3ee" stopOpacity="0.6" />
           <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.5" />
         </linearGradient>
       </defs>

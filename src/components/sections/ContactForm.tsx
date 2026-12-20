@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { serviceOptions } from "@/lib/site-config";
 
 const inputClass =
@@ -10,6 +11,7 @@ const inputClass =
 // real submit handler / API route can be wired in later without touching layout.
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,12 +151,14 @@ export default function ContactForm() {
         />
       </div>
 
-      <button
+      <motion.button
         type="submit"
-        className="inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink transition-transform hover:scale-[1.01] sm:w-auto"
+        whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+        className="inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink transition-colors sm:w-auto"
       >
         Send Message
-      </button>
+      </motion.button>
       <p className="text-xs text-muted">
         This form is UI-only for now — no data is sent or stored.
       </p>
