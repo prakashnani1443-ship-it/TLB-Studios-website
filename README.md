@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TLB Studios website
 
-## Getting Started
-
-First, run the development server:
+The public website of TLB Studios. Next.js App Router, static pages, one hand-written stylesheet and a
+small WebGL2 engine. No database, no sign-in, no analytics, no environment variables.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things are
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Change | File |
+| --- | --- |
+| Name, address, email, WhatsApp, Instagram | `src/lib/site-config.ts` |
+| Project facts (homepage and `/work/...`) | `src/lib/projects.ts` |
+| Words on the homepage | `src/app/page.tsx` |
+| The scripted demonstration | `src/components/home/cases.ts` |
+| Colours, type, layout | `src/app/globals.css` |
+| Camera, light and layout of each 3D scene | `src/engine/scenes.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## The engine (`src/engine`)
 
-## Learn More
+The scroll position alone decides the picture. `index.ts` finds the two nearest sections, places the
+camera between them, stands 288 copies of one blade (192 on a phone) and draws them. The blade is the
+exact chevron of the TLB mark.
 
-To learn more about Next.js, take a look at the following resources:
+- `layouts.ts` ways to stand the blades, `scenes.ts` what each section looks like
+- `renderer.ts` and `shaders.ts` the graphics card, `words.ts` THINK, LEARN and BUILD
+- `src/lib/stage.ts` is the only connection between React and the engine
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The page is complete without it. Without WebGL2, on machines that stay below about 14 frames a second,
+or with `?still` in the address, the page shows the pictures in `public/images/stills/`. If a scene
+changes, take those pictures again. With reduced motion, or after **Pause motion**, a picture is drawn
+only when something changes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Rules for content
 
-## Deploy on Vercel
+Only facts TLB has confirmed. No invented clients, results, quotes or numbers. Drawn interfaces and
+simulations are labelled as such.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`node scripts/generate-brand-assets.mjs` redraws the favicons and the share image.

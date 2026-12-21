@@ -1,10 +1,10 @@
 // Run with `node scripts/generate-brand-assets.mjs`.
 // Draws the favicon set and the share image from the official TLB mark
 // (same geometry as src/components/brand/Logo.tsx). Needs internet once to
-// fetch the headline font.
+// fetch the headline font. The picture is the still of the first scene.
 import { ImageResponse } from "next/og.js";
 import toIco from "to-ico";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const PUBLIC = path.resolve(import.meta.dirname, "../public");
@@ -37,28 +37,31 @@ const tile = (size, rx = 54) =>
     size,
   );
 
-async function font(family, weight) {
-  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=${family}:wght@${weight}`)).text();
+async function font(weight) {
+  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@${weight}`)).text();
   const url = css.match(/url\((https:[^)]+\.ttf)\)/)[1];
-  return { name: "Jakarta", weight, style: "normal", data: await (await fetch(url)).arrayBuffer() };
+  return { name: "Ysabeau", weight, style: "normal", data: await (await fetch(url)).arrayBuffer() };
 }
 
+/* The first scene of the site, with its headline. */
+const scene = await readFile(path.join(PUBLIC, "images/stills/d-arrival.jpg"));
+const text = (left, top, fontSize, fontWeight, words, style) =>
+  h("div", { position: "absolute", left, top, fontSize, fontWeight, ...style }, words);
 const og = h(
   "div",
-  { width: 1200, height: 630, position: "relative", background: INK, color: "#fff", fontFamily: "Jakarta" },
+  { width: 1200, height: 630, position: "relative", background: "#07090b", color: "#ece8e1", fontFamily: "Ysabeau" },
   [
-    h("img", { position: "absolute", left: 540, top: 120 }, undefined, {
-      width: 1000,
-      height: 972,
-      src: svg("24 24 72 70", mark(16)),
+    h("img", { position: "absolute", left: 0, top: -90 }, undefined, {
+      width: 1200, height: 750, src: `data:image/jpeg;base64,${scene.toString("base64")}`,
     }),
-    h("div", { position: "absolute", left: 72, top: 64, fontSize: 30, fontWeight: 800 }, "TLB Studios"),
-    h(
-      "div",
-      { position: "absolute", left: 70, top: 138, flexDirection: "column", fontSize: 76, fontWeight: 800, lineHeight: 1.04, letterSpacing: -3 },
-      ["Websites, Enquiry Flows", "& Digital Systems", "for Growing", "Businesses."].map((t) => h("div", {}, t)),
-    ),
-    h("div", { position: "absolute", left: 72, bottom: 60, fontSize: 26, color: "#a3afbc" }, "Secunderabad, Hyderabad"),
+    h("img", { position: "absolute", left: 60, top: 50 }, undefined, {
+      width: 44, height: 43, src: svg("24 24 72 70", mark(16).replace(CYAN, "#ece8e1").replace("#fff", "#ece8e1")),
+    }),
+    text(120, 50, 32, 600, "TLB Studios"),
+    text(56, 236, 106, 200, "The architecture", { letterSpacing: -4 }),
+    text(168, 332, 106, 200, "of intelligence", { letterSpacing: -4 }),
+    text(60, 506, 31, 400, "AI agents, business software"),
+    text(60, 544, 31, 400, "and generative creative work"),
   ],
 );
 
@@ -67,5 +70,5 @@ await write("icon-512.png", await tile(512));
 await write("icon-192.png", await tile(192));
 await write("apple-touch-icon.png", await tile(180, 0));
 await write("favicon.ico", await toIco(await Promise.all([48, 32, 16].map((s) => tile(s)))));
-await write("images/brand/og-image.png", await png(og, 1200, 630, [await font("Plus+Jakarta+Sans", 800)]));
+await write("images/brand/og-image.png", await png(og, 1200, 630, await Promise.all([200, 400, 600].map(font))));
 console.log("Brand assets written to public/");

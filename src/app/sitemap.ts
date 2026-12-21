@@ -1,17 +1,13 @@
 import type { MetadataRoute } from "next";
-import { site, work } from "@/lib/site-config";
+import { projects } from "@/lib/projects";
+import { site } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   return [
-    {
-      url: site.url,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    ...work.map((item) => ({
-      url: `${site.url}/work/${item.id}`,
+    { url: site.url, lastModified, changeFrequency: "monthly", priority: 1 },
+    ...projects.map((p) => ({
+      url: `${site.url}/work/${p.slug}`,
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.7,

@@ -1,28 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Guntur, Inter, Kalam, Plus_Jakarta_Sans, Sora } from "next/font/google";
+import { Ysabeau_Office } from "next/font/google";
 import { site } from "@/lib/site-config";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-// Wordmark only: the official logo is set in Sora.
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "700"], preload: false });
-const telugu = Hind_Guntur({ variable: "--font-telugu", subsets: ["telugu"], weight: ["700"], preload: false });
-const kalam = Kalam({ variable: "--font-hand", subsets: ["latin"], weight: ["400"], preload: false });
+const upright = Ysabeau_Office({ variable: "--font-upright", subsets: ["latin"] });
+/* the italic is only used further down the page, so it does not compete with the first screen */
+const italic = Ysabeau_Office({
+  variable: "--font-italic",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+});
+
+const shareImage = {
+  url: "/images/brand/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "TLB Studios. The architecture of intelligence. AI agents, business software and generative creative work.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: site.title,
-    template: "%s | TLB Studios",
-  },
+  title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
-  authors: [{ name: "TLB Studios" }],
-  alternates: {
-    canonical: "/",
-  },
+  authors: [{ name: site.name }],
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -38,56 +40,32 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.title,
     description: site.description,
-    images: [
-      {
-        url: "/images/brand/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Websites, Enquiry Flows & Digital Systems for Growing Businesses. TLB Studios, Secunderabad, Hyderabad.",
-      },
-    ],
+    images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: ["/images/brand/og-image.png"],
+    images: [shareImage.url],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b0f14",
+  viewportFit: "cover",
+  themeColor: "#07090b",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${inter.variable} ${sora.variable} ${telugu.variable} ${kalam.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${upright.variable} ${italic.variable}`}
     >
-      <body className="min-h-dvh flex flex-col bg-ink text-foreground font-sans">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-ink"
-        >
-          Skip to main content
-        </a>
-        <Navbar />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
