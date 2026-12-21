@@ -295,10 +295,6 @@ export default function Home() {
             Software can do the reading, the sorting and the drafting. Someone still has to decide,
             and we build that moment in on purpose.
           </p>
-          {/* Kept visible until TLB supplies it, so it cannot be forgotten. Remove or replace before launch. */}
-          <p className="slot">
-            Founder name and statement go here. To be supplied by TLB, not written for you.
-          </p>
         </Scene>
 
         <Scene id="start">

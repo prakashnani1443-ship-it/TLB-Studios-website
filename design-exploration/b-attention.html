@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TLB Direction B: Attention</title>
+<meta name="claude:search" content="Interactive homepage prototype for TLB Studios called Attention. Giant black letters on laboratory yellow widen and narrow under the cursor, sharing a fixed amount of space. Includes a Think, Learn, Build demonstration, an agent workflow simulation and a type playground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--room:#ffca1a;--ink:#15120a;--uv:#3a1ff0;--white:#fffdf4;--g:clamp(16px,2.6vw,40px);--bar:56px}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--room);scroll-behavior:smooth;scroll-padding-top:var(--bar)}
+body{font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--uv);outline-offset:3px}
+h1,h2,h3{font-family:Anybody,Impact,sans-serif;font-weight:inherit}
+h2{font-size:clamp(34px,5.2vw,84px);line-height:.98;font-variation-settings:"wdth" 88,"wght" 720;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:clamp(22px,2vw,30px);line-height:1.1;font-variation-settings:"wdth" 92,"wght" 700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--ink);color:var(--white);border:0;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--uv)}
+.note{font-size:14px;opacity:.78;max-width:60ch}
+
+/* budget bar: navigation that spends a fixed width */
+.bar{position:sticky;top:0;z-index:20;display:flex;height:var(--bar);background:var(--ink);color:var(--white)}
+.logo{display:flex;align-items:center;gap:10px;padding:0 var(--g);text-decoration:none;font:600 16px Anybody;white-space:nowrap;flex:none}
+.logo svg{width:26px;height:26px}
+.bar nav{display:flex;flex:1}
+.bar nav a{flex:1 1 44px;display:flex;align-items:center;overflow:hidden;text-decoration:none;white-space:nowrap;font-size:15px;border-left:1px solid #ffffff2e;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.bar nav a span{padding:0 12px;font:500 19px Anybody;font-variation-settings:"wdth" 58,"wght" 460;transition:font-variation-settings .5s cubic-bezier(.2,.8,.2,1)}
+.bar nav a.on{flex-grow:4;background:var(--room);color:var(--ink)}.bar nav a.on span{font-variation-settings:"wdth" 130,"wght" 760}
+.bar nav:hover a{flex-grow:1}.bar nav:hover a:hover,.bar nav a:focus-visible{flex-grow:4}
+.bar nav a:hover span,.bar nav a:focus-visible span{font-variation-settings:"wdth" 130,"wght" 760}
+.bar nav:hover a.on:not(:hover) span{font-variation-settings:"wdth" 50,"wght" 460}
+.bar .idx{display:none;background:none;border:0;padding:0 var(--g);min-height:44px;font-weight:600}
+@media(max-width:820px){
+ .bar .idx{display:block;margin-left:auto}
+ .bar nav{display:none;position:fixed;inset:var(--bar) 0 0;flex-direction:column;background:var(--ink)}
+ .bar nav.open{display:flex}.bar nav a{border:0;border-top:1px solid #ffffff2e;font:600 24px Anybody}
+ .bar nav a span{padding:0 var(--g);font-size:32px}
+}
+
+/* arrival */
+#arrival{height:calc(100svh - var(--bar));min-height:520px;display:flex;flex-direction:column;background:var(--room);touch-action:pan-y}
+.field{position:relative;flex:1;overflow:hidden;cursor:crosshair}
+.field i,.line i,.sent i{position:absolute;left:0;top:0;font-style:normal;font-family:Anybody,Impact,sans-serif;line-height:1;white-space:pre;transform-origin:0 0;user-select:none}
+.prop{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;padding:18px var(--g) 24px}
+.prop p{font-size:clamp(18px,1.75vw,26px);line-height:1.28;max-width:34em;font-weight:500}
+
+/* engine */
+#engine{height:420vh;background:var(--white);position:relative}
+.stage{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;padding:clamp(16px,3vh,36px) var(--g)}
+.phase{display:grid;grid-template-columns:auto 1fr;gap:8px 40px;align-items:start}
+.phase div{display:flex;gap:4px}
+.phase button{border:0;background:none;padding:6px 14px 6px 0;min-height:44px;font:700 clamp(24px,3.4vw,52px)/1 Anybody;font-variation-settings:"wdth" 60,"wght" 400;opacity:.35;cursor:pointer;transition:all .5s}
+.phase button[aria-pressed=true]{opacity:1;font-variation-settings:"wdth" 130,"wght" 850;color:var(--uv)}
+.phase p{max-width:44ch;justify-self:end;font-size:17px}
+.sent{position:relative}
+.foot{position:relative;min-height:clamp(150px,24vh,220px)}
+.reads{position:absolute;inset:auto 0 0;display:grid;gap:6px}
+.reads div{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;font-size:15px}
+.reads b{height:14px;background:var(--ink);display:block;width:20%}
+.sent{grid-area:2/1}.foot{grid-area:3/1}.rec{grid-area:2/1/4/2;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:0 24px;padding-top:24px;opacity:0}
+.rec div{border-top:3px solid var(--ink);padding:10px 0 0;font-size:17px}
+@media(max-width:820px){
+ .prop{grid-template-columns:1fr;gap:14px}.prop .btn{justify-content:center}
+ .phase{grid-template-columns:1fr}.phase p{justify-self:start;font-size:16px;min-height:4.5em}
+ .rec{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0 14px}.rec div{padding-top:6px;font-size:14px}.reads div{grid-template-columns:112px 1fr}
+}
+
+/* what we build */
+#build{display:flex;min-height:92vh;background:var(--ink)}
+.pillar{flex:1 1 0;position:relative;overflow:hidden;transition:flex-grow .8s cubic-bezier(.2,.8,.2,1);cursor:pointer;display:flex;flex-direction:column;padding:clamp(20px,2.4vw,36px);min-height:92vh}
+.pillar:nth-child(1){background:var(--ink);color:var(--room)}.pillar:nth-child(2){background:var(--uv);color:var(--white)}.pillar:nth-child(3){background:var(--room);color:var(--ink)}
+.pillar>button{border:0;background:none;text-align:left;padding:0;cursor:pointer;font:700 clamp(40px,6.4vw,104px)/.9 Anybody;font-variation-settings:"wdth" 50,"wght" 420;transition:font-variation-settings .8s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.pillar.on{flex-grow:4.2}.pillar.on>button{font-variation-settings:"wdth" 104,"wght" 820}
+.in{flex:1;margin-top:3vh;width:min(58vw,1000px);opacity:0;transition:opacity .35s;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto;gap:3vh 40px;visibility:hidden}
+.on .in{opacity:1;transition-delay:.35s;visibility:visible}
+.in ul{list-style:none;padding:0;display:grid;gap:2px;font-size:clamp(17px,1.35vw,21px)}
+.in p{margin-bottom:20px;font-size:clamp(17px,1.35vw,21px)}
+.in svg{grid-column:1/-1;width:100%;height:100%;max-height:46vh;min-height:0;overflow:visible;align-self:center}
+@media(max-width:820px){
+ #build{display:block;min-height:0}.pillar{min-height:0}.pillar>button{font-size:11.5vw;min-height:56px;width:100%}
+ .in{width:100%;grid-template-columns:1fr;grid-template-rows:auto;gap:18px;display:none;margin-top:20px}.on .in{display:grid}.in svg{height:auto}
+}
+
+/* in action */
+#action{background:var(--white);padding:clamp(64px,9vw,140px) var(--g)}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:24px 60px;align-items:end;margin-bottom:40px}
+.cases{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--ink);width:fit-content;max-width:100%}
+.cases button{border:0;background:none;min-height:48px;padding:0 18px;cursor:pointer;font-weight:500}
+.cases button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.lanes{margin-top:24px;border-top:3px solid var(--ink)}
+.lane{display:grid;grid-template-columns:minmax(120px,190px) 1fr;min-height:72px;border-bottom:1px solid #15120a38;align-items:stretch}
+.lane>span{padding:14px 12px 14px 0}.lane>span b{display:block;font:700 20px/1.1 Anybody}.lane>span small{font-size:14px;opacity:.75}
+.track{position:relative}
+.track div{position:absolute;top:8px;bottom:8px;background:var(--ink);color:var(--white);display:flex;align-items:center;font-size:15px;line-height:1.25;overflow:hidden;width:0;transition:width .8s cubic-bezier(.3,.7,.2,1)}
+.track div span{padding:0 14px;width:max-content;max-width:min(46vw,520px)}
+.track .ask{background:var(--room);color:var(--ink);gap:8px}.track .ask .btn{min-height:44px;padding:0 18px;flex:none;margin-right:8px}
+.out{margin-top:20px;min-height:84px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.out q{quotes:none;font:600 clamp(20px,2vw,30px)/1.2 Anybody;max-width:34em}
+@media(max-width:820px){
+ .two{grid-template-columns:1fr}.lane{grid-template-columns:1fr;padding:10px 0 12px}.lane>span{padding:0 0 6px;display:flex;gap:10px;align-items:baseline}
+ .track{min-height:58px}.track div{left:0!important;top:0;bottom:0}.track div.go{width:100%!important}.track div span{max-width:calc(100vw - 40px)}
+ .track .ask span{max-width:52vw}
+}
+
+/* projects */
+#projects{background:var(--room);padding:clamp(64px,9vw,140px) 0 0}
+#projects>h2{padding:0 var(--g) 40px}
+.proj{border-top:3px solid var(--ink)}
+.proj>button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:20px;width:100%;text-align:left;background:none;border:0;padding:18px var(--g);cursor:pointer}
+.proj>button b{font:700 clamp(30px,6vw,96px)/.95 Anybody;font-variation-settings:"wdth" 54,"wght" 460;transition:font-variation-settings .7s cubic-bezier(.2,.8,.2,1);overflow-wrap:anywhere}
+.proj.on>button b,.proj>button:hover b{font-variation-settings:"wdth" 96,"wght" 820}
+.proj.on{background:var(--white)}
+.case{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
+.case>div{overflow:hidden;visibility:hidden;transition:visibility .6s}.on .case{grid-template-rows:1fr}.on .case>div{visibility:visible}
+.sheet{display:grid;grid-template-columns:1.25fr 1fr;gap:40px 60px;padding:10px var(--g) 56px;align-items:start}
+.sheet dl{display:grid;gap:18px}.sheet dt{font:700 18px Anybody}.sheet dd{margin:2px 0 0;max-width:52ch}
+.plate{background:var(--ink);color:var(--room);width:100%;height:auto;display:block}
+.plate text{font:600 15px "Instrument Sans";fill:currentColor}
+@media(max-width:820px){.sheet{grid-template-columns:1fr}.proj>button{grid-template-columns:1fr;gap:4px}}
+
+/* lab */
+#lab{background:var(--uv);color:var(--white);padding:clamp(64px,9vw,140px) var(--g)}
+#lab label{display:block;margin:36px 0 8px;font-weight:600}
+#lab input{width:min(100%,620px);min-height:56px;padding:0 18px;background:var(--white);color:var(--ink);border:0;font-size:20px;border-radius:0}
+#lab input:focus-visible{outline-color:var(--room)}
+#lab .line{height:clamp(120px,24vw,340px);margin:28px calc(-1*var(--g)) 40px;cursor:crosshair}
+.exps{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}.exps div{border-top:3px solid currentColor;padding-top:14px}.exps p{margin-top:8px;max-width:38ch}
+.line{position:relative;overflow:hidden}
+@media(max-width:820px){.exps{grid-template-columns:1fr;gap:28px}}
+
+/* people */
+#people{background:var(--white);padding:clamp(72px,11vw,180px) 0}
+#people .line{height:clamp(64px,13vw,190px);margin-bottom:clamp(6px,.8vw,12px)}
+#people .two{padding:56px var(--g) 0;margin:0;align-items:start}
+#people .two p{max-width:56ch;font-size:clamp(18px,1.5vw,22px)}
+.slot{border:2px dashed var(--ink);padding:18px;font-size:15px}
+
+/* final */
+#start{background:var(--ink);color:var(--white);padding:clamp(64px,9vw,140px) var(--g) 40px}
+#start h2{color:var(--room);max-width:15ch;font-size:clamp(40px,7.4vw,124px)}
+#start textarea{width:100%;min-height:132px;margin:36px 0 16px;background:none;border:0;border-bottom:3px solid var(--room);padding:8px 0;font:500 clamp(22px,2.6vw,40px)/1.25 "Instrument Sans";resize:vertical;color:var(--white)}
+#start textarea::placeholder{color:#ffffff9c}
+.acts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.acts .btn{background:var(--room);color:var(--ink)}.acts .btn:hover{background:var(--white)}
+footer{display:flex;flex-wrap:wrap;gap:10px 48px;margin-top:clamp(64px,9vw,130px);padding-top:18px;border-top:1px solid #ffffff3d;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+ <a class="logo" href="#arrival" aria-label="TLB Studios, top of page"><svg viewBox="24 24 72 70" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34 84 60 58 86 84"/><path d="M34 60 60 34 86 60"/></svg>TLB Studios</a>
+ <nav id="nav" aria-label="Main"></nav>
+ <button class="idx" id="idx" aria-expanded="false" aria-controls="nav">Index</button>
+</header>
+<main>
+<section id="arrival" data-n="Arrival">
+ <h1 class="sr">Intelligence. Technology. Imagination.</h1>
+ <div class="field" id="field" aria-hidden="true"></div>
+ <div class="prop"><p>Every business has a fixed amount of attention. We build the intelligence, software and creative systems that give it back.</p><a class="btn" href="#start">Start a conversation</a></div>
+</section>
+
+<section id="engine" data-n="Engine" aria-labelledby="eh">
+ <h2 class="sr" id="eh">How we think, learn and build</h2>
+ <div class="stage">
+  <div class="phase"><div id="pb"><button aria-pressed="true">Think</button><button aria-pressed="false">Learn</button><button aria-pressed="false">Build</button></div><p id="pt" aria-live="polite"></p></div>
+  <div class="sent" id="sent" role="img" aria-label="Customer message: Hi, my cousin's birthday is this Friday, can you do a 2 kg eggless chocolate cake, how much, and can we collect by 5 pm"></div>
+  <div class="foot"><div class="reads" id="reads"></div></div><div class="rec" id="rec"></div>
+ </div>
+</section>
+
+<section id="build" data-n="Build" aria-label="What we build"></section>
+
+<section id="action" data-n="Action">
+ <div class="two"><h2>Four agents read, plan, write and check. You decide.</h2><p class="note"><b>Concept demonstration.</b> This runs on scripted steps in your browser. No AI model is called and nothing is sent.</p></div>
+ <div class="cases" id="cases" role="group" aria-label="Choose a situation"></div>
+ <div class="lanes" id="lanes"></div>
+ <div class="out" id="out" aria-live="polite"></div>
+</section>
+
+<section id="projects" data-n="Projects"><h2>Systems we are building.</h2><div id="plist"></div></section>
+
+<section id="lab" data-n="Lab">
+ <h2>Give your own name some attention.</h2>
+ <label for="word">Your company name</label><input id="word" maxlength="18" value="Your company" autocomplete="off">
+ <div class="line" id="labline" aria-hidden="true"></div>
+ <div class="exps">
+  <div><h3>Attention type</h3><p>Letters share one fixed width. Giving more to one always takes from the rest. It drives this whole site.</p></div>
+  <div><h3>Mercury</h3><p>Words cast in liquid metal that soften, split and set. <a href="a-mercury.html">Open the prototype</a></p></div>
+  <div><h3>Ascent</h3><p>A walk through light, inside our own logo. <a href="c-ascent.html">Open the prototype</a></p></div>
+ </div>
+</section>
+
+<section id="people" data-n="People">
+ <h2 class="sr">A machine can read everything. People decide what matters.</h2>
+ <div id="plines" aria-hidden="true"></div>
+ <div class="two"><p>TLB stands for Think, Learn, Build. It is the order we work in. We ask what could be true, find out what is, and only then make something. Intelligence is now easy to buy. Judgement is not, so a person stands at the end of every system we make.</p><p class="slot">Founder portrait and statement go here. To be supplied by TLB, not written for you.</p></div>
+</section>
+
+<section id="start" data-n="Start">
+ <h2>What takes too much of your attention?</h2>
+ <label class="sr" for="msg">Describe the work you want to hand over</label>
+ <textarea id="msg" placeholder="Every evening I copy orders from WhatsApp into a notebook"></textarea>
+ <div class="acts"><a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><a id="em" href="mailto:tlbstudios59@gmail.com">tlbstudios59@gmail.com</a></div>
+ <footer><span>TLB Studios</span><span>Secunderabad, Hyderabad</span><a href="https://www.instagram.com/tlbstudios__/" target="_blank" rel="noopener">Instagram @tlbstudios__</a><a href="https://tlb-os.vercel.app" target="_blank" rel="noopener">TLB-OS login</a></footer>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],C=(v,a,b)=>v<a?a:v>b?b:v,L=(a,b,t)=>a+(b-a)*t,S=(a,b,v)=>{v=C((v-a)/(b-a),0,1);return v*v*(3-2*v)}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+const INK=[21,18,10],UV=[58,31,240],ROOM=[255,202,26],WHITE=[255,253,244]
+const mixc=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(L(v,b[i],t)))})`
+
+/* ---- attention type: a fixed width, shared between glyphs ---- */
+const AX=[50,100,150],WG=[340,900],cache={};let CAP=.7,BASE=.8
+function measure(list){
+ const need=list.filter(s=>!cache[s]);if(!need.length)return
+ const box=document.createElement('div');box.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;font:100px/1 Anybody,Impact,sans-serif;white-space:pre'
+ const m=need.map(s=>AX.map(w=>WG.map(g=>{const e=document.createElement('span');e.textContent=s;e.style.cssText=`position:absolute;font-variation-settings:"wdth" ${w},"wght" ${g}`;box.append(e);return e})))
+ const b=document.createElement('span');b.innerHTML='H<span style="display:inline-block;width:0;height:0"></span>';b.style.cssText='position:absolute';box.append(b);document.body.append(box)
+ need.forEach((s,i)=>cache[s]=m[i].map(r=>r.map(e=>e.getBoundingClientRect().width/100)))
+ BASE=(b.lastChild.getBoundingClientRect().bottom-b.getBoundingClientRect().top)/100
+ const c=document.createElement('canvas').getContext('2d');c.font='100px Anybody';CAP=c.measureText('H').actualBoundingBoxAscent/100||.7
+ box.remove()
+}
+function adv(s,w,g){const m=cache[s],i=w<100?0:1,t=(w-AX[i])/50,u=(g-WG[0])/(WG[1]-WG[0]);return L(L(m[i][0],m[i+1][0],t),L(m[i][1],m[i+1][1],t),u)}
+/* returns placement for each part so the line always totals W */
+function solve(parts,s,W,H,gap=0,maxSy=2.2){
+ const n=parts.length,g=s.map(v=>L(WG[0],WG[1],v)),sum=b=>{let t=gap*(n-1);for(let i=0;i<n;i++)t+=adv(parts[i],C(b+100*s[i],50,150),g[i]);return t}
+ const f=Math.min(H/CAP,W/sum(50));let lo=50,hi=150
+ for(let k=0;k<12;k++){const m=(lo+hi)/2;sum(m)*f>W?hi=m:lo=m}
+ const left=Math.max(0,W-sum(lo)*f)/Math.max(1,n-1),sy=C(H/(CAP*f),1,maxSy);let x=0
+ return parts.map((p,i)=>{const w=C(lo+100*s[i],50,150),o={x,f,w,g:g[i],sy};x+=adv(p,w,g[i])*f+gap*f+left;return o})
+}
+/* font axes move in small steps so unchanged letters cost nothing; the transform absorbs the remainder, so the line still totals exactly W */
+const QZ=innerWidth<820?[4,28,6]:[2,14,2]
+function put(e,o,y,H,col){
+ const q=(v,s)=>Math.round(v/s)*s,f=Math.max(4,q(o.f,QZ[2])),w=C(q(o.w,QZ[0]),50,150),g=C(q(o.g,QZ[1]),340,900),k=f+'|'+w+'|'+g,st=e.style
+ if(e._k!==k){e._k=k;st.fontSize=f+'px';st.fontVariationSettings=`"wdth" ${w},"wght" ${g}`}
+ const sx=adv(e._s,o.w,o.g)*o.f/(adv(e._s,w,g)*f),sy=o.sy*o.f/f,t=`translate(${o.x.toFixed(1)}px,${(y+H-BASE*f*sy).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(3)})`
+ if(e._t!==t)st.transform=e._t=t
+ if(e._c!==col)st.color=e._c=col}
+const glyphs=(host,parts)=>parts.map(p=>{const e=document.createElement('i');e.textContent=e._s=p;host.append(e);return e})
+
+/* ---- arrival ---- */
+const field=$('#field');let rows=[],ptr={x:.3,y:.2,tx:.3,ty:.2,live:0}
+function setRows(){
+ const small=innerWidth<700,w=small?['INTEL','LIGENCE','TECH','NOLOGY','IMAGI','NATION']:['INTELLIGENCE','TECHNOLOGY','IMAGINATION']
+ field.textContent='';rows=w.map(t=>({p:[...t],e:glyphs(field,[...t])}));measure([...new Set(w.join(''))])
+}
+function drawField(t){
+ const W=field.clientWidth,H=field.clientHeight,n=rows.length,pad=innerWidth<700?14:W*.018,gap=H*(n>3?.016:.026)
+ if(!ptr.live&&!still){ptr.tx=.5+.42*Math.sin(t*.00037);ptr.ty=.5+.4*Math.sin(t*.00023+1.2)}
+ ptr.x=L(ptr.x,ptr.tx,still?1:.09);ptr.y=L(ptr.y,ptr.ty,still?1:.09)
+ const r=rows.map((_,i)=>Math.exp(-(((ptr.y-(i+.5)/n)*n)**2)*.9)),R=r.reduce((a,b)=>a+b),free=H-gap*(n+1);let y=gap
+ rows.forEach((row,i)=>{
+  const h=free*(.5/n+.5*r[i]/R),k=row.p.length,s=row.p.map((_,j)=>Math.exp(-(((ptr.x-(j+.5)/k)*k/1.5)**2))*(.12+.88*r[i]))
+  solve(row.p,s,W-pad*2,h).forEach((o,j)=>{o.x+=pad;put(row.e[j],o,y,h,mixc(INK,UV,S(.72,.93,s[j])))});y+=h+gap
+ })
+}
+const aim=e=>{const b=field.getBoundingClientRect();ptr.tx=C((e.clientX-b.left)/b.width,0,1);ptr.ty=C((e.clientY-b.top)/b.height,0,1);ptr.live=1}
+field.addEventListener('pointermove',aim);field.addEventListener('pointerdown',aim);field.addEventListener('pointerleave',()=>ptr.live=0)
+
+/* ---- engine ---- */
+const wide=[[['Hi,',.02],['my',.02],['cousin’s',.1],['birthday',.3],['is',.02],['this',.06],['Friday,',1,'when']],[['can',.04],['you',.03],['do',.04],['a',.02],['2 kg',.9,'size'],['eggless',1,'must'],['chocolate',.75,'what'],['cake,',.8,'what']],[['how',.5,'ask'],['much,',.9,'ask'],['and',.02],['can',.04],['we',.03],['collect',.8,'how'],['by',.05],['5 pm?',1,'when']]]
+const thin=[wide[0].slice(0,4),wide[0].slice(4),wide[1].slice(0,6),wide[1].slice(6),wide[2].slice(0,5),wide[2].slice(5)]
+const SL=[['what','What'],['size','Size'],['must','Must be'],['when','When'],['how','Handover'],['ask','They asked']]
+const TXT=['Every word matters equally. A complaint, an order, a joke: intelligence starts by keeping all the possibilities open.','Attention moves to what matters. Friday and eggless grow. Small talk shrinks. Information becomes understanding.','Understanding takes a structure. The message is now an order your team can act on, with the one question still to answer.']
+const READ=[['An order',.2,.88],['A price question',.22,.07],['A complaint',.19,.01],['A booking',.2,.03],['Not for us',.19,.01]]
+$('#reads').innerHTML=READ.map(r=>`<div><span>${r[0]}</span><b></b></div>`).join('')+'<p class="note">Possible readings of the message. Values are illustrative.</p>'
+$('#rec').innerHTML=SL.map(s=>`<div data-k="${s[0]}">${s[1]}</div>`).join('')
+let toks=[],phase=-1,slots={}
+function setSent(){
+ const host=$('#sent');host.textContent='';const src=innerWidth<820?thin:wide
+ toks=src.map(l=>({d:l,p:l.map(t=>t[0]),e:glyphs(host,l.map(t=>t[0]))}));measure(toks.flatMap(l=>l.p))
+ const h=host.getBoundingClientRect();slots={};$$('#rec div').forEach(d=>{const r=d.getBoundingClientRect();slots[d.dataset.k]={x:r.left-h.left,y:r.top-h.top+(innerWidth<820?34:50),w:r.width-8}})
+}
+function drawSent(t){
+ const sec=$('#engine').getBoundingClientRect(),q=C(-(sec.top-56)/(sec.height-innerHeight),0,1)*3
+ const learn=S(.75,1.35,q),build=S(1.9,2.6,q),ph=q<.95?0:q<1.95?1:2
+ if(ph!==phase){phase=ph;$('#pt').textContent=TXT[ph];$$('#pb button').forEach((b,i)=>b.setAttribute('aria-pressed',i===ph));toks.forEach(l=>l.e.forEach((e,j)=>e.textContent=ph>1?l.p[j].replace(/[,?]$/,''):l.p[j]))}
+ $('#reads').style.opacity=1-S(1.75,2,q);$('#rec').style.opacity=S(1.95,2.3,q)
+ $$('#reads b').forEach((b,i)=>b.style.width=(L(READ[i][1]+(still?0:.04*Math.sin(t*.002+i*2)*(1-learn)),READ[i][2],learn)*100).toFixed(1)+'%')
+ const host=$('#sent'),W=host.clientWidth,H=host.clientHeight,n=toks.length,gap=H*.045,h=(H-gap*(n+1))/n,used={}
+ toks.forEach((l,i)=>{
+  const s=l.d.map((d,j)=>L(.32+(still?0:.1*Math.sin(t*.0016+j*1.7+i*2)),d[1],learn)),y=gap+i*(h+gap)
+  solve(l.p,s,W,h,.14,1.5).forEach((o,j)=>{
+   const k=l.d[j][2],e=l.e[j];let yy=y,hh=h
+   if(k&&build>0){
+    const sl=slots[k],u=used[k]=used[k]||{y:0},f=Math.min(innerWidth<820?34:92,sl.w/Math.max(adv(l.p[j],80,760),.5)),ty=sl.y+u.y;u.y+=f*.98
+    o={x:L(o.x,sl.x,build),f:L(o.f,f,build),w:L(o.w,80,build),g:L(o.g,760,build),sy:L(o.sy,1,build)};yy=L(y,ty,build);hh=L(h,f*CAP,build);e.style.opacity=1
+   }else e.style.opacity=k?1:1-.97*build
+   put(e,o,yy,hh,mixc(INK,UV,k?learn:0))
+  })
+ })
+}
+$$('#pb button').forEach((b,i)=>b.onclick=()=>{const s=$('#engine');scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*[.1,.5,.95][i],behavior:still?'auto':'smooth'})})
+
+/* ---- pillars ---- */
+const P=[
+ ['Intelligence','Agents and automation that read, decide and act inside rules you set.',['AI agents','Multi-agent systems','Intelligent automation','Business intelligence','AI-powered workflows'],'<g fill="none" stroke="currentColor" stroke-width="3"><path d="M30 130H120M120 130 200 50H290M120 130 200 130H290M120 130 200 210H290M290 50 350 130M290 130H350M290 210 350 130"/></g><g fill="currentColor"><circle cx="30" cy="130" r="12"/><circle cx="120" cy="130" r="20"/><circle cx="290" cy="50" r="14"/><circle cx="290" cy="130" r="14"/><circle cx="290" cy="210" r="14"/><rect x="336" y="104" width="52" height="52"/></g>'],
+ ['Technology','Software and operating systems built to carry a whole business, not one screen of it.',['Software engineering','Digital products','Websites','Business operating systems','Scalable infrastructure'],'<g fill="currentColor"><rect x="10" y="200" width="380" height="44"/><rect x="10" y="146" width="180" height="44"/><rect x="200" y="146" width="190" height="44"/><rect x="10" y="92" width="118" height="44"/><rect x="138" y="92" width="118" height="44"/><rect x="266" y="92" width="124" height="44"/><rect x="138" y="20" width="118" height="62" fill="none" stroke="currentColor" stroke-width="3"/></g>'],
+ ['Creativity','Generative systems and digital experiences that make a company impossible to confuse with another.',['Generative AI','Creative technology','Digital experiences','Brand innovation','Intelligent content systems'],'<g fill="currentColor">'+Array.from({length:17},(_,i)=>{const w=4+34*Math.exp(-(((i-11)/2.6)**2));return w}).reduce((a,w)=>{a.s+=`<rect x="${a.x.toFixed(1)}" y="20" width="${w.toFixed(1)}" height="224"/>`;a.x+=w+9;return a},{x:0,s:''}).s+'</g>']]
+$('#build').innerHTML=P.map((p,i)=>`<article class="pillar${i?'':' on'}"><button aria-expanded="${!i}">${p[0]}</button><div class="in"><svg viewBox="0 0 400 260" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${p[3]}</svg><p>${p[1]}</p><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('')
+const open=p=>$$('.pillar').forEach(x=>{x.classList.toggle('on',x===p);x.firstChild.setAttribute('aria-expanded',x===p)})
+$$('.pillar').forEach(p=>{p.onclick=()=>open(p);p.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>820)open(p)}})
+
+/* ---- workflow ---- */
+const CASES=[
+ ['A cake order at 9:47 pm',['2 kg, eggless, Friday 5 pm','Check price list, check Friday slots','Drafts a reply with price and pick-up time','Price matches the list. Eggless confirmed'],'Yes, we can do a 2 kg eggless chocolate cake for Friday, ready by 5 pm. Shall I book it?'],
+ ['A clinic visit that must move',['Same patient, wants another day','Find the next two open times','Drafts a reply offering both times','No medical advice in the reply'],'No problem. The doctor is free tomorrow at 6:15 pm or Saturday at 11 am. Which suits you?'],
+ ['Monday’s vendor list',['Last week’s purchases and this week’s menu','Group items by vendor and day','Drafts one order for each vendor','Two items are over the usual amount'],'Three vendor orders are ready. Rice and oil are higher than usual, please look at those first.']]
+const AG=[['Reader','finds what matters'],['Planner','decides the steps'],['Writer','drafts the result'],['Checker','looks for mistakes'],['You','approve or stop']];let cur=0,timers=[]
+$('#cases').innerHTML=CASES.map((c,i)=>`<button aria-pressed="${!i}">${c[0]}</button>`).join('')
+function run(i){
+ cur=i;timers.forEach(clearTimeout);timers=[];$$('#cases button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ const c=CASES[i];$('#out').innerHTML=''
+ $('#lanes').innerHTML=AG.map((a,j)=>`<div class="lane"><span><b>${a[0]}</b><small>${a[1]}</small></span><div class="track"><div style="left:${[0,14,30,52,64][j]}%" ${j==4?'class="ask"':''}><span>${j==4?'Send this reply?':c[1][j]}</span>${j==4?'<button class="btn">Approve</button>':''}</div></div></div>`).join('')
+ const w=[34,38,44,36,36];$$('.track>div').forEach((d,j)=>timers.push(setTimeout(()=>{d.style.width=w[j]+'%';d.classList.add('go')},still?0:150+j*650)))
+ $('.ask .btn').onclick=()=>{$('#out').innerHTML=`<q>${c[2]}</q><button class="btn">Run it again</button>`;$('.ask span').textContent='Approved by you';$('.ask .btn').remove();$('#out .btn').onclick=()=>run(cur)}
+}
+$$('#cases button').forEach((b,i)=>b.onclick=()=>{run.did=1;run(i)})
+
+/* ---- projects ---- */
+const plate=(cols)=>{let s='';cols.forEach((c,i)=>{const x=20+i*195,n=c.length,h=(340-(n-1)*10)/n;c.forEach((t,j)=>{const y=30+j*(h+10);s+=`<rect x="${x}" y="${y}" width="150" height="${h}" fill="${i==1?'#ffca1a':'none'}" stroke="#ffca1a" stroke-width="2"/><text x="${x+12}" y="${y+25}" ${i==1?'style="fill:#15120a"':''}>${t}</text>`;if(i<cols.length-1){const m=cols[i+1].length,hh=(340-(m-1)*10)/m;for(let k=0;k<m;k++)s+=`<path d="M${x+150} ${y+h/2}C${x+172} ${y+h/2} ${x+172} ${30+k*(hh+10)+hh/2} ${x+195} ${30+k*(hh+10)+hh/2}" fill="none" stroke="#ffca1a" stroke-opacity=".55"/>`}})});return `<svg class="plate" viewBox="0 0 580 400" role="img" aria-label="System drawing: ${cols.flat().join(', ')}">${s}</svg>`}
+const PR=[
+ ['TLB-OS','Live, used inside TLB','Clients, projects and daily tasks sat in separate sheets and chats, so it was hard to see what was active or late.','One connected record. Every task belongs to a project and every project to a client, so a question has one place to look.','A private operating system with sign-in, client records, project tracking, tasks, search and filters.','In use by TLB. No measured result has been published yet.',[['Sign-in','Search'],['Clients','Projects','Tasks'],['Today','Overdue','Owner']]],
+ ['Content automation','In development','Regular posting needs captions, hashtags, approvals and a calendar. By hand, it falls behind as volume grows.','A title is enough to begin. The system proposes the caption and hashtags, then waits for a person.','A workflow from title to caption to approval to calendar.','Still being built, so there is no result to report.',[['Title'],['Caption','Hashtags'],['Approval','Calendar']]],
+ ['Hostel operations','In development','Food choices, menus, parent updates and vendor supplies are run on calls and paper.','Residents vote, the votes shape the menu, and the menu sets what to buy.','Food voting, menu planning, parent updates, requests, vendors and purchase schedules.','Still being built, so there is no result to report.',[['Food votes','Requests'],['Menu plan'],['Vendors','Purchases','Parents']]]]
+$('#plist').innerHTML=PR.map((p,i)=>`<article class="proj${i?'':' on'}"><button aria-expanded="${!i}"><b>${p[0]}</b><span>${p[1]}</span></button><div class="case"><div><div class="sheet">${plate(p[6])}<dl><div><dt>Problem</dt><dd>${p[2]}</dd></div><div><dt>Intelligence</dt><dd>${p[3]}</dd></div><div><dt>Solution</dt><dd>${p[4]}</dd></div><div><dt>Verified outcome</dt><dd>${p[5]}</dd></div></dl></div></div></div></article>`).join('')
+$$('.proj').forEach(p=>p.firstChild.onclick=()=>{const was=p.classList.contains('on');$$('.proj').forEach(x=>{x.classList.remove('on');x.firstChild.setAttribute('aria-expanded',false)});if(!was){p.classList.add('on');p.firstChild.setAttribute('aria-expanded',true)}})
+
+/* ---- lab + people lines ---- */
+const lines=[]
+function addLine(host,text,fg,hi,unit){host.textContent='';const parts=unit?text.split(' '):[...text];measure(parts);const l={host,p:parts,e:glyphs(host,parts),fg,hi,unit,x:.35,tx:.35,live:0};host.onpointermove=host.onpointerdown=e=>{const b=host.getBoundingClientRect();l.tx=(e.clientX-b.left)/b.width;l.live=1};host.onpointerleave=()=>l.live=0;return l}
+function drawLine(l,t,i){const W=l.host.clientWidth,H=l.host.clientHeight,pad=innerWidth*.018,n=l.p.length
+ if(!l.live)l.tx=l.unit?l.auto??.5:still?.35:.5+.4*Math.sin(t*.0006+i);l.x=L(l.x,l.tx,still?1:.1)
+ const s=l.p.map((_,j)=>Math.exp(-(((l.x-(j+.5)/n)*n/(l.unit?.8:1.3))**2))*(l.k??1))
+ solve(l.p,s,W-pad*2,H*.92,l.unit?.16:0,1.8).forEach((o,j)=>{o.x+=pad;put(l.e[j],o,H*.04,H*.92,mixc(l.fg,l.hi,S(.4,.85,s[j])))})}
+let labL,pplL=[]
+const setLab=()=>labL=addLine($('#labline'),($('#word').value.trim()||'Your company').toUpperCase(),WHITE,ROOM)
+$('#word').oninput=setLab
+function setPeople(){const host=$('#plines');host.textContent='';const t=innerWidth<700?['A MACHINE CAN','READ','EVERYTHING','PEOPLE DECIDE','WHAT MATTERS']:['A MACHINE CAN READ EVERYTHING','PEOPLE DECIDE','WHAT MATTERS'];pplL=t.map(x=>{const d=document.createElement('div');d.className='line';host.append(d);return addLine(d,x,INK,UV,1)})}
+
+/* ---- nav ---- */
+const secs=$$('main>section');$('#nav').innerHTML=secs.map(s=>`<a href="#${s.id}"><span>${s.dataset.n}</span></a>`).join('')
+const links=$$('#nav a');const menu=o=>{$('#nav').classList.toggle('open',o);$('#idx').setAttribute('aria-expanded',o);$('#idx').textContent=o?'Close':'Index'}
+$('#idx').onclick=()=>menu(!$('#nav').classList.contains('open'));links.forEach(a=>a.addEventListener('click',()=>menu(false)));addEventListener('keydown',e=>e.key==='Escape'&&menu(false))
+const vis=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id);if(e.isIntersecting&&e.target.id==='action'&&!run.did){run.did=1;run(0)}}),{rootMargin:'0px 0px -12% 0px'});secs.forEach(s=>io.observe(s))
+const msg=$('#msg'),wa=()=>$('#wa').href='https://wa.me/919390196517?text='+encodeURIComponent('Hi TLB Studios. This takes too much of our attention: '+(msg.value.trim()||msg.placeholder));msg.oninput=wa;wa()
+
+let last=-1
+function frame(t){
+ const mid=scrollY+innerHeight*.4;let on=0;secs.forEach((s,i)=>{if(s.offsetTop<=mid)on=i});if(on!==last){links.forEach((a,i)=>{a.classList.toggle('on',i===on);i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});last=on}
+ if(vis.has('arrival'))drawField(t);if(vis.has('engine'))drawSent(t);if(vis.has('lab')&&labL)drawLine(labL,t,0)
+ if(vis.has('people'))pplL.forEach((l,i)=>{const b=l.host.getBoundingClientRect(),c=1-(b.top+b.height/2)/innerHeight;l.k=l.live?1:C(1.25-Math.abs(c-.5)*2,.15,1);l.auto=C(c*1.3-.15,0.05,.95);drawLine(l,t,i)})
+ requestAnimationFrame(frame)
+}
+let W0=0;function layout(){if(innerWidth===W0)return;W0=innerWidth;setRows();setSent();setLab();setPeople()}
+run(0)
+const go=()=>{layout();addEventListener('resize',layout);requestAnimationFrame(frame)}
+document.fonts.load('700 40px Anybody').then(go,go)
+}
+</script>
+</body>
+</html>
