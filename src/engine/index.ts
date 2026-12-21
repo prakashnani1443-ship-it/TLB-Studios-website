@@ -273,6 +273,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       return;
     }
 
+    /* before drawing: a canvas that changes size is empty until it is drawn again */
+    adapt(now);
+
     /* ---------- camera ---------- */
     const camera = (s: Scene, p: number) => {
       const entering = s.id === "learn" ? (1 - smooth(0, 0.42, p)) * -30 : 0;
@@ -508,12 +511,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       floor,
       time,
       shift: [lerp(from.shift[0], to.shift[0], e), lerp(from.shift[1], to.shift[1], e)],
-      day: lerp(a.day, b.day, smooth(0.25, 0.75, u)),
+      day: lerp(a.day, b.day, smooth(0.15, 0.7, u)),
+      wipe: [b.day, a.day, lerp(-1.01, 1.01 + renderer.aspect, smooth(0.12, 0.72, u))],
       fog: lerp(a.fog, b.fog, e),
-      glow: [
-        lerp(a.glow[0], b.glow[0], e) * (upright ? 0 : 1),
-        lerp(a.glow[1], b.glow[1], e) + (upright ? 0.25 : 0),
-      ],
       grain: still ? 0 : (now * 0.06) % 64,
       flat: (["think", "learn"] as const)
         .map((id) => ({ word: words![id], rect: scenes[id].rect, alpha: presence(id) }))
@@ -554,7 +554,6 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       } else alpha = 0;
       if (alpha !== g.alpha) g.node.style.opacity = String((g.alpha = alpha));
     });
-    adapt(now);
   }
 
   /* ---------- listen ---------- */

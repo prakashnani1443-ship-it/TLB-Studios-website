@@ -49,13 +49,13 @@ const text = (left, top, fontSize, fontWeight, words, style) =>
   h("div", { position: "absolute", left, top, fontSize, fontWeight, ...style }, words);
 const og = h(
   "div",
-  { width: 1200, height: 630, position: "relative", background: "#07090b", color: "#ece8e1", fontFamily: "Ysabeau" },
+  { width: 1200, height: 630, position: "relative", background: "#ece8e1", color: "#0c0e10", fontFamily: "Ysabeau" },
   [
     h("img", { position: "absolute", left: 0, top: -90 }, undefined, {
       width: 1200, height: 750, src: `data:image/jpeg;base64,${scene.toString("base64")}`,
     }),
     h("img", { position: "absolute", left: 60, top: 50 }, undefined, {
-      width: 44, height: 43, src: svg("24 24 72 70", mark(16).replace(CYAN, "#ece8e1").replace("#fff", "#ece8e1")),
+      width: 44, height: 43, src: svg("24 24 72 70", mark(16).replace(CYAN, "#0c0e10").replace("#fff", "#0c0e10")),
     }),
     text(120, 50, 32, 600, "TLB Studios"),
     text(56, 236, 106, 200, "The architecture", { letterSpacing: -4 }),

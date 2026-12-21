@@ -125,7 +125,7 @@ export default function Home() {
           </p>
         </Scene>
 
-        <Scene id="pillars" className="day">
+        <Scene id="pillars">
           <h2 className="sr">Three pillars</h2>
           <p className="lead">
             TLB stands on three pillars. Take one away and it is a different company.
@@ -145,7 +145,7 @@ export default function Home() {
             ))}
           </ul>
         </Scene>
-        <Scene id="ai" className="pil day">
+        <Scene id="ai" className="pil">
           <h2 className="stp">
             <span>Artificial </span>
             <span>Intelligence</span>
@@ -166,7 +166,7 @@ export default function Home() {
             </div>
           </div>
         </Scene>
-        <Scene id="tech" className="pil day">
+        <Scene id="tech" className="pil">
           <h2>Technology</h2>
           <div>
             <p className="lead">
@@ -186,7 +186,7 @@ export default function Home() {
             </div>
           </div>
         </Scene>
-        <Scene id="cre" className="pil day">
+        <Scene id="cre" className="pil">
           <h2>Creativity</h2>
           <div>
             <p className="lead">The same parts, turned until they surprise you.</p>
@@ -228,7 +228,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <Scene id="action">
+        <Scene id="action" className="night">
           <h2 className="stp">
             <span>Put a problem in </span>
             <span>at the ground floor.</span>
@@ -285,7 +285,7 @@ export default function Home() {
           <Lab />
         </Scene>
 
-        <Scene id="people">
+        <Scene id="people" className="night">
           <h2 className="stp">
             <span>Cyan is the machine. </span>
             <span>Warm light </span>

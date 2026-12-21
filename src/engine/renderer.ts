@@ -34,9 +34,10 @@ export type Shot = {
   tan: number;
   shift: [number, number];
   day: number;
+  /** day below the edge, day above it, height of the edge */
+  wipe: V3;
   fog: number;
   floor: number;
-  glow: [number, number];
   time: number;
   grain: number;
   /** drawn flat behind the blades */
@@ -355,7 +356,8 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       gl.uniformMatrix4fv(n.VP, false, vp);
       gl.uniform3fv(n.eye, s.eye);
       gl.uniform4f(n.look, s.day, s.fog, s.time, s.floor);
-      gl.uniform4f(n.frame, 1 / w, 1 / h, s.glow[0], s.glow[1]);
+      gl.uniform2f(n.frame, 1 / w, 1 / h);
+      if (n.wipe) gl.uniform3fv(n.wipe, s.wipe);
       if (n.pxk) gl.uniform1f(n.pxk, (2 * s.tan) / h);
       if (n.clip) gl.uniform1f(n.clip, clip);
       if (n.SM) {
@@ -434,7 +436,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         strip();
         gl.enable(gl.CULL_FACE);
         gl.disable(gl.DEPTH_TEST);
-        for (const f of s.flat) drawWord(vp, w, h, f.word, f.rect, [0, 0, 0, 0], 1, f.alpha * 0.92);
+        for (const f of s.flat) drawWord(vp, w, h, f.word, f.rect, [0, 0, 0, 0], 1, f.alpha);
       }
       gl.enable(gl.DEPTH_TEST);
       gl.frontFace(mirrored ? gl.CW : gl.CCW);
@@ -460,7 +462,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
           [0, 0, (word.w * cap) / 2, (word.h * cap) / 2],
           [x, foot, -2.4, 0],
           2,
-          alpha * 0.95,
+          alpha,
         );
       }
       if (blades.glasses) {
@@ -531,7 +533,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     gl.useProgram(finish.p);
     gl.uniform1i(finish.u.a, 0);
     gl.uniform1i(finish.u.b, 2);
-    gl.uniform4f(finish.u.k, lerp(0.17, 0.07, s.day), s.day, s.grain, 0);
+    gl.uniform4f(finish.u.k, lerp(0.17, 0.07, s.day), s.grain, 0, 0);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, blooms[0].texture);
     gl.activeTexture(gl.TEXTURE0);

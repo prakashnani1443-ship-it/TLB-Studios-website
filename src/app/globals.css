@@ -1,12 +1,11 @@
+/* Two colours: ink on paper. A dark room turns them round, and only there is light allowed. */
 :root {
-  --night: #07090b;
-  --white: #ece8e1;
   --paper: #ece8e1;
   --ink: #0c0e10;
   --cyan: #00d2e8;
-  --deep: #007486;
+  --focus: var(--ink);
   --g: clamp(20px, 3.4vw, 56px);
-  color-scheme: dark;
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -14,7 +13,7 @@
   min-width: 0;
 }
 html {
-  background: var(--night);
+  background: var(--paper);
   scroll-behavior: smooth;
 }
 html[data-still] {
@@ -29,7 +28,7 @@ body {
     Optima,
     Candara,
     sans-serif;
-  color: var(--white);
+  color: var(--ink);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -48,15 +47,8 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
-}
-.page :focus-visible,
-.paper :focus-visible,
-.day :focus-visible,
-.doc :focus-visible,
-.chrome.onp header :focus-visible {
-  outline-color: var(--deep);
 }
 .stage canvas {
   position: fixed;
@@ -80,8 +72,8 @@ button {
   position: fixed;
   left: 16px;
   top: -80px;
-  background: var(--white);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   padding: 12px 18px;
   z-index: 30;
 }
@@ -97,9 +89,16 @@ header {
   align-items: center;
   gap: 30px;
   padding: 18px var(--g);
-  color: var(--white);
-  transition: color 0.5s;
   pointer-events: none;
+}
+/* What floats over the scenes takes its colour from what is under it. This
+   one turns to exactly the ink on paper, and to paper in a dark room. */
+.chrome header,
+.rail,
+.dock {
+  color: #e0dad1;
+  --focus: currentColor;
+  mix-blend-mode: difference;
 }
 header > * {
   pointer-events: auto;
@@ -130,26 +129,10 @@ header .hd {
 header button:hover {
   text-decoration: underline;
 }
-header::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -34px;
-  z-index: -1;
-  background: linear-gradient(#090b0dcc 30%, #090b0d00);
-  transition: opacity 0.5s;
-}
-.chrome.day header::before,
-.chrome.onp header::before {
-  opacity: 0;
-}
-.chrome.day header,
-.chrome.day .rail {
-  color: var(--ink);
-}
 .chrome.onp header {
   color: var(--ink);
   background: var(--paper);
-  transition: none;
+  mix-blend-mode: normal;
 }
 .rail {
   position: fixed;
@@ -161,9 +144,7 @@ header::before {
   flex-direction: column-reverse;
   list-style: none;
   padding: 0;
-  transition:
-    color 0.5s,
-    opacity 0.3s;
+  transition: opacity 0.3s;
 }
 .chrome.onm .rail {
   opacity: 0;
@@ -210,14 +191,19 @@ header::before {
   opacity: 1;
 }
 .rail a[aria-current] path {
-  stroke: var(--cyan);
   opacity: 1;
   stroke-width: 5;
 }
-.chrome.day .rail a[aria-current] path {
-  stroke: #0092a6;
-}
 
+/* Where letters cross the monument they turn to paper, stroke by stroke. In
+   this blend these two values come out as exactly ink and paper. */
+html:not(.nogl) main > section:not(.paper, .night) > .in {
+  --ink: #e0dad1;
+  --paper: #000;
+  --focus: var(--ink);
+  color: var(--ink);
+  mix-blend-mode: difference;
+}
 section {
   position: relative;
 }
@@ -232,8 +218,9 @@ section {
   justify-content: flex-end;
   align-items: flex-start;
 }
-.day {
-  color: var(--ink);
+.night {
+  color: var(--paper);
+  --focus: var(--cyan);
 }
 /* one voice, two extremes: hairline letters the size of a wall, and a firm small hand beside them */
 h1,
@@ -285,19 +272,18 @@ h3 {
   min-height: 52px;
   padding: 0 26px;
   border: 0;
-  background: var(--white);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
   font-weight: 650;
   text-decoration: none;
   transition:
     background 0.2s,
-    box-shadow 0.3s;
+    color 0.2s;
 }
 .btn:hover {
-  background: #fff;
-  box-shadow:
-    0 0 0 1px #fff,
-    0 0 44px #ffe9c866;
+  background: var(--paper);
+  color: var(--ink);
 }
 .line {
   background: none;
@@ -389,7 +375,7 @@ h3 {
   border-top: 1px solid currentColor;
 }
 .tags .think {
-  background: #07090bd9;
+  background: var(--paper);
   padding: 5px 12px 5px 30px;
   translate: 0 -5px;
 }
@@ -413,7 +399,7 @@ h3 {
 #pillars li a {
   text-decoration: none;
   display: block;
-  border-top: 1px solid #0c0e1055;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
   padding-top: 14px;
 }
 #pillars li a:hover {
@@ -450,10 +436,9 @@ h3 {
   margin-bottom: 5px;
 }
 
-/* warm white pages */
+/* pages that slide over the scenes */
 .paper {
   background: var(--paper);
-  color: var(--ink);
   z-index: 2;
   padding: clamp(120px, 13vw, 220px) var(--g) clamp(90px, 10vw, 170px);
 }
@@ -593,7 +578,7 @@ h3 {
   font-weight: 650;
 }
 .steps li.on {
-  color: var(--white);
+  color: var(--paper);
   border-color: var(--cyan);
 }
 .steps li.me {
@@ -606,6 +591,7 @@ h3 {
 .doc {
   background: var(--paper);
   color: var(--ink);
+  --focus: var(--ink);
   padding: 20px 22px 18px;
   display: flex;
   flex-direction: column;
@@ -670,14 +656,8 @@ h3 {
   padding-top: 12px;
 }
 .doc .btn {
-  background: var(--ink);
-  color: var(--white);
   min-height: 48px;
   padding: 0 22px;
-}
-.doc .btn:hover {
-  background: #000;
-  box-shadow: none;
 }
 .doc .ask p {
   font-size: 17px;
@@ -744,8 +724,8 @@ figcaption {
 }
 .ui {
   flex: 1;
-  background: #0f1215;
-  color: #e9e7e2;
+  background: var(--ink);
+  color: var(--paper);
   font-size: 16px;
   line-height: 1.35;
   display: grid;
@@ -753,12 +733,12 @@ figcaption {
   min-height: 420px;
 }
 .ui .side {
-  border-right: 1px solid #ffffff1c;
+  border-right: 1px solid #ece8e11f;
   padding: 20px 16px;
   display: grid;
   gap: 13px;
   align-content: start;
-  color: #e9e7e2b0;
+  color: #ece8e1b0;
 }
 .ui .side b {
   color: #fff;
@@ -786,12 +766,12 @@ figcaption {
 .ui td {
   text-align: left;
   padding: 10px 12px 10px 0;
-  border-bottom: 1px solid #ffffff1c;
+  border-bottom: 1px solid #ece8e11f;
   font-weight: 450;
   vertical-align: top;
 }
 .ui th {
-  color: #e9e7e2a8;
+  color: #ece8e1a8;
   font-size: 14px;
 }
 .ui .fl {
@@ -799,15 +779,15 @@ figcaption {
   gap: 8px 20px;
   flex-wrap: wrap;
   margin-bottom: 12px;
-  color: #e9e7e2b8;
+  color: #ece8e1b8;
 }
 .ui .fl span {
-  border-bottom: 1px solid #ffffff55;
+  border-bottom: 1px solid #ece8e155;
   padding-bottom: 3px;
 }
 .ui.lt {
   font-size: 17px;
-  background: #faf9f6;
+  background: #ffffff80;
   color: var(--ink);
   grid-template-columns: 1fr 1fr;
 }
@@ -926,7 +906,7 @@ figcaption {
   width: 100%;
 }
 .name::placeholder {
-  color: #ece8e194;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
 }
 .slide {
   display: grid;
@@ -952,24 +932,17 @@ input[type="range"]::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   margin-top: -11px;
-  background: var(--white);
+  background: var(--ink);
   rotate: 45deg;
   border: 0;
 }
 input[type="range"]::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  background: var(--white);
+  background: var(--ink);
   border: 0;
   border-radius: 0;
   rotate: 45deg;
-}
-.slot {
-  border: 1px dashed #ece8e180;
-  padding: 16px 18px;
-  max-width: 44ch;
-  margin-top: 26px;
-  font-size: 17px;
 }
 #people h2 {
   font-size: clamp(46px, 7.2vw, 134px);
@@ -985,16 +958,16 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   height: 92px;
   resize: none;
-  background: #07090bb8;
+  background: var(--paper);
   border: 0;
-  border-bottom: 1px solid var(--white);
-  padding: 12px 14px;
+  border-bottom: 1px solid var(--ink);
+  padding: 12px 0;
   font-size: 20px;
   display: block;
   margin: 6px 0 16px;
 }
 #msg::placeholder {
-  color: #ece8e1a6;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
 }
 footer {
   display: flex;
@@ -1016,8 +989,9 @@ dialog {
   max-width: none;
   height: 100%;
   max-height: none;
-  background: #07090bf5;
-  color: var(--white);
+  background: var(--ink);
+  color: var(--paper);
+  --focus: var(--cyan);
   padding: 18px var(--g);
 }
 dialog[open] {
@@ -1063,8 +1037,7 @@ dialog button {
 }
 .dir a:hover,
 .dir a:focus-visible {
-  border-color: var(--cyan);
-  color: #fff;
+  border-color: var(--paper);
 }
 .dir a:hover small {
   opacity: 1;
@@ -1093,18 +1066,12 @@ dialog button {
 
 /* project pages: the same paper, one building to a page */
 .page {
-  background: var(--paper);
-  color: var(--ink);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
 .page header {
   position: static;
-  color: inherit;
-}
-.page header::before {
-  display: none;
 }
 .page main {
   flex: 1;
@@ -1158,14 +1125,6 @@ dialog button {
 }
 .onward {
   margin-top: clamp(64px, 8vw, 130px);
-}
-.page .btn {
-  background: var(--ink);
-  color: var(--white);
-}
-.page .btn:hover {
-  background: #000;
-  box-shadow: none;
 }
 .page footer {
   margin: 0;
@@ -1224,7 +1183,6 @@ dialog button {
     align-items: center;
     padding: 6px var(--g) calc(6px + env(safe-area-inset-bottom));
     font-weight: 600;
-    transition: color 0.5s;
     pointer-events: none;
   }
   .dock > * {
@@ -1249,14 +1207,11 @@ dialog button {
   .dock a {
     text-decoration: underline;
   }
-  .chrome.day .dock {
-    color: var(--ink);
-  }
   .chrome.onb .dock {
     color: var(--ink);
     background: var(--paper);
     border-top: 1px solid #0c0e1030;
-    transition: none;
+    mix-blend-mode: normal;
   }
   .in {
     padding: 70px var(--g) 84px;
@@ -1310,7 +1265,6 @@ dialog button {
   }
   #pillars li a {
     padding: 9px 0 11px;
-    border-color: #0c0e1040;
   }
   #pillars li b {
     font-size: 11.4vw;
@@ -1523,11 +1477,6 @@ dialog button {
   #people h2 {
     font-size: 14.2vw;
   }
-  .slot {
-    margin-top: 14px;
-    padding: 12px 14px;
-    font-size: 16px;
-  }
   #people .lead {
     font-size: 19px;
   }
@@ -1598,8 +1547,8 @@ source {
 .nogl .post {
   display: block;
 }
-.nogl .day {
-  background: var(--paper);
+.nogl .night {
+  background: var(--ink);
 }
 .post {
   display: none;
@@ -1619,6 +1568,9 @@ source {
   }
 }
 @media (forced-colors: active) {
+  * {
+    mix-blend-mode: normal !important;
+  }
   .rail path,
   .dock svg {
     stroke: CanvasText;
@@ -1627,11 +1579,19 @@ source {
 
 /* without scripts every section shows its still and nothing pretends to be a control */
 @media (scripting: none) {
+  .chrome header {
+    position: absolute;
+  }
+  html:not(.nogl) main > section:not(.paper, .night) > .in {
+    --ink: #0c0e10;
+    --paper: #ece8e1;
+    mix-blend-mode: normal;
+  }
   .post {
     display: block;
   }
-  .day {
-    background: var(--paper);
+  .night {
+    background: var(--ink);
   }
   .stage,
   .chrome header button,

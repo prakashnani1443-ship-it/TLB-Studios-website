@@ -16,24 +16,19 @@ function MotionSwitch() {
   );
 }
 
-/** Where the visitor is, and which colours the floating parts need there. */
+/** Where the visitor is, and which floating parts lie over a page of text there. */
 function read() {
   const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
   if (!sections.length) return null; /* the visitor is on the way to another page */
   const vh = innerHeight;
   const box = sections.map((s) => s.getBoundingClientRect());
   const paper = (i: number) => sections[i].classList.contains("paper");
-  const bright = (i: number) => !!sections[i]?.classList.contains("day");
   const covered = (y: number) =>
     sections.some((_, i) => paper(i) && box[i].top <= y && box[i].bottom >= y);
 
   let now = 0;
   box.forEach((b, i) => b.top <= vh * 0.5 && (now = i));
-  /* beside a paper page, the scene that can still be seen decides */
-  const scene = paper(now) ? (box[now].top > 0 ? now - 1 : now + 1) : now;
-  const comes = bright(now + 1) && box[now + 1].top < vh * 0.68;
   const flags = [
-    (bright(scene) || comes) && "day",
     covered(40) && "onp",
     covered(vh - 24) && "onb",
     [-150, 0, 150].some((d) => covered(vh / 2 + d)) && "onm",
