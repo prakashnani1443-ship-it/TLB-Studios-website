@@ -16,7 +16,7 @@ const shareImage = {
   url: "/images/brand/og-image.png",
   width: 1200,
   height: 630,
-  alt: "TLB Studios. The architecture of intelligence. AI agents, business software and generative creative work.",
+  alt: "TLB Studios. We build AI for business. AI agents, business software and generative creative work.",
 };
 
 export const metadata: Metadata = {

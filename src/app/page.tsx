@@ -90,8 +90,8 @@ export default function Home() {
       <main>
         <Scene id="arrival">
           <h1 className="stp">
-            <span>The architecture </span>
-            <span>of intelligence</span>
+            <span>We build AI </span>
+            <span>for business</span>
           </h1>
           <div className="foot">
             <p className="lead">

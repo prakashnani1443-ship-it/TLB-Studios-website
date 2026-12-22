@@ -1,6 +1,6 @@
 /** The levels of the building, from the ground up. Order and ids match the sections of the page. */
 export const levels = [
-  { id: "arrival", name: "Arrival", about: "The architecture of intelligence" },
+  { id: "arrival", name: "Arrival", about: "We build AI for business" },
   { id: "think", name: "Think", about: "Unstructured possibilities" },
   { id: "learn", name: "Learn", about: "Intelligence finds relationships" },
   { id: "build", name: "Build", about: "Intelligence becomes a working system" },
