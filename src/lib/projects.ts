@@ -97,42 +97,6 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "hostel-operations-system",
-    title: "Hostel operations",
-    status: "In development",
-    statusLine: "In development",
-    summary:
-      "An operations system for hostels: food voting, menus, supplies, resident requests and updates for parents.",
-    problem: "Food choices, menus and supplies are run on calls and paper.",
-    answer: "Here the vote shapes the menu, and the menu sets the purchase.",
-    floors: [
-      { name: "Residents", does: "Vote for food and raise requests.", built: false },
-      { name: "Menu", does: "Votes become a daily and weekly plan.", built: false },
-      { name: "Supplies", does: "The plan becomes a purchase schedule for vendors.", built: false },
-      { name: "Parents", does: "Receive updates without a phone call.", built: false },
-    ],
-    floorsNote: "Planned system section. Every floor is still in development.",
-    preview: "Interface design with sample content. Not a finished product.",
-    facts: [
-      {
-        name: "Being built",
-        text: "Food voting, menus, parent updates, requests, vendors and purchases.",
-      },
-      { name: "Person in charge", text: "The hostel team sets the menu and the order." },
-      { name: "Result", text: "None to report while it is being built." },
-    ],
-    features: [
-      "Resident food voting",
-      "Daily and weekly menus",
-      "Updates for parents",
-      "Requests and complaints",
-      "Vendor and purchase schedules",
-      "Operations dashboard",
-    ],
-    tools: ["Web application", "Structured database", "Dashboard interface"],
-    featured: true,
-  },
-  {
     slug: "alex-celebrity-hair-stylist",
     title: "Alex Celebrity Hair Stylist",
     status: "Active",

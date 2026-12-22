@@ -44,7 +44,13 @@ import { drawWords, wordFont, type Words } from "./words";
 const PHONE = 820;
 
 /** One gesture for every change of scene: blades leave in order, the way a deck of cards is drawn across a table. */
-function between(A: Pose, B: Pose, u: number, order: number, straight: boolean): Pose {
+function between(
+  A: Pose,
+  B: Pose,
+  u: number,
+  order: number,
+  straight: boolean,
+): Pose {
   const v = smoother(clamp(u * 1.5 - 0.5 * order));
   if (v <= 0) return A;
   if (v >= 1) return B;
@@ -68,7 +74,8 @@ function between(A: Pose, B: Pose, u: number, order: number, straight: boolean):
 }
 
 /** Scenes whose tower stays standing while the camera moves on. */
-const stands = (s: Scene) => !s.loose && (s.lay === "deep" || s.lay === "tower");
+const stands = (s: Scene) =>
+  !s.loose && (s.lay === "deep" || s.lay === "tower");
 
 type End = (why: "slow" | "lost") => void;
 
@@ -90,15 +97,18 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   const touch = matchMedia("(hover: none)").matches;
   const slices = innerWidth <= PHONE ? 16 : 24;
   const { blades, layouts, spread } = createLayouts(slices);
-  const light = { demo: Array<number>(LEVELS).fill(0), start: Array<number>(LEVELS).fill(0) };
+  const light = {
+    demo: Array<number>(LEVELS).fill(0),
+    start: Array<number>(LEVELS).fill(0),
+  };
   const scenes = createScenes(light);
   const renderer = createRenderer(gl);
   host.append(canvas);
 
-  /* ---------- the page: scenes stand still in their sections, warm white pages cover them ---------- */
+  /* ---------- the page: scenes stand still in their sections, solid pages cover them ---------- */
   const all = [...document.querySelectorAll<HTMLElement>("main > section")];
   const sections = all.filter((s) => s.id in scenes);
-  const papers = all.filter((s) => s.classList.contains("paper"));
+  const sheets = all.filter((s) => s.classList.contains("sheet"));
   const insides = sections.map((s) => s.firstElementChild as HTMLElement);
   const order = sections.map((s) => scenes[s.id as SceneId]);
   const shown: string[] = [];
@@ -108,13 +118,21 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   const measure = () => {
     const vh = innerHeight;
     /* a text that is taller than the screen starts higher, so its end can always be read */
-    insides.forEach((n) => (n.style.top = `${Math.min(0, vh - n.offsetHeight)}px`));
+    insides.forEach(
+      (n) => (n.style.top = `${Math.min(0, vh - n.offsetHeight)}px`),
+    );
     const span = (s: HTMLElement): [number, number] => {
       const r = s.getBoundingClientRect();
       return [r.top + scrollY, r.bottom + scrollY - vh];
     };
     edges = sections.map(span);
-    covers = papers.map(span);
+    /* a page fades in at its top and out at its foot: it hides the scene only in between */
+    covers = sheets.map((s) => {
+      const fade =
+        parseFloat(getComputedStyle(s).getPropertyValue("--fade")) || 0;
+      const [top, foot] = span(s);
+      return [top + fade, foot - fade];
+    });
     stage.dirty = true;
   };
   const show = (k: number, opacity: number) => {
@@ -156,54 +174,93 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   let words: Words | undefined;
   let buildWord: BuildWord = { cap: 0, x: 0 };
   let upright = false;
-  let quality = touch ? 0.9 : 1;
+  /* how much of the full resolution is drawn: a still picture gets all of it, a moving one what the machine can carry */
+  const REST = 0;
+  const MOVE = 1;
+  const share = [1, touch ? 0.8 : 1];
 
   function size() {
     upright = innerWidth < innerHeight * 0.9;
     spread.pillars = upright ? 6.4 : 8.2;
-    spread.works = scenes.works.target[0] = upright ? 5.6 : 7.4;
-    const density = Math.min(devicePixelRatio || 1, upright ? 1.5 : 1.25) * quality;
-    renderer.resize(canvas.clientWidth * density, canvas.clientHeight * density);
-    canvas.dataset.quality = quality.toFixed(2); /* seen by the speed checks */
+    spread.works = upright ? 6.4 : 8.6;
+    scenes.works.target[0] = spread.works / 2;
+    const { clientWidth: w, clientHeight: h } = canvas;
+    const density = Math.min(
+      devicePixelRatio || 1,
+      2,
+      Math.max(0.8, Math.sqrt(4.2e6 / (w * h))),
+    );
+    renderer.resize(w * density, h * density, share);
     if (!words) return;
     buildWord = fitWords(scenes, words, renderer.aspect, upright);
     scatter(blades, scenes.learn.dist);
     stage.dirty = true;
   }
 
-  /* keep it smooth on ordinary machines: lower the resolution, never the idea */
+  /* keep it smooth on ordinary machines: lower the resolution, never the idea. A share that
+     was lowered is tried again later, and after every failed try it waits twice as long. */
+  const FLOOR = [0.8, 0.55];
   let counted = 0;
   let since = 0;
   let tooSlow = 0;
-  function adapt(now: number) {
-    if (stage.still || now < 2500) {
+  let good = 0;
+  let patience = 5;
+  let tried = false;
+  let mode = REST;
+  function adapt(now: number, want: number) {
+    if (want !== mode || now < 2500) {
+      mode = want;
       counted = 0;
-      return;
     }
+    canvas.dataset.quality =
+      share[mode].toFixed(2); /* seen by the speed checks */
+    if (stage.still || now < 2500) return;
     if (!counted++) {
       since = now;
       return;
     }
-    if (counted <= 45) return;
+    if (counted <= (mode === REST ? 24 : 32)) return;
     const ms = (now - since) / (counted - 1);
     counted = 0;
     if (ms >= 400) return; /* the page was asleep, not slow */
-    if (ms > 21 && quality > 0.5) {
-      quality = Math.max(0.5, quality * 0.86);
-      size();
+    const change = (by: number) => {
+      share[mode] = clamp(share[mode] * by, FLOOR[mode], 1);
+      renderer.reshape(mode, share[mode]);
+    };
+    /* at rest the picture is drawn every second time, so there is room for a slower one */
+    if (ms > (mode === REST ? 46 : 21)) {
+      if (tried) patience *= 2;
+      tried = false;
+      good = 0;
+      if (share[mode] > FLOOR[mode]) change(0.86);
+      else if (ms > 90 && ++tooSlow > 3) fail("slow");
+    } else {
       tooSlow = 0;
-    } else if (ms > 70 && ++tooSlow > 3) fail("slow");
+      if (mode === MOVE && share[MOVE] < 1 && ms < 18 && ++good >= patience) {
+        good = 0;
+        tried = true;
+        change(1.1);
+      }
+    }
   }
 
   /* ---------- one frame ---------- */
   let y = scrollY;
   let time = 8;
   let last = 0;
+  let scrolledAt = 0;
+  let odd = false;
   const mouse = { x: 0, y: 0, atX: 0, atY: 0 };
 
   function frame(now: number) {
     if (stopped) return;
     raf = requestAnimationFrame(frame);
+    /* nothing but breath and slow light: every second picture is enough, and each one is sharper */
+    const idle =
+      mode === REST &&
+      scrollY === y &&
+      Math.abs(mouse.x - mouse.atX) + Math.abs(mouse.y - mouse.atY) < 0.03;
+    if (idle && !stage.still && !stage.dirty && (odd = !odd)) return;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     const { still } = stage;
@@ -215,6 +272,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     const ease = still ? 1 : 1 - Math.exp(-dt * 7.5);
     y += (scrollY - y) * (Math.abs(scrollY - y) > innerHeight * 4 ? 1 : ease);
     if (Math.abs(scrollY - y) < 0.4) y = scrollY;
+    else scrolledAt = now;
     mouse.atX += ((still ? 0 : mouse.x) - mouse.atX) * ease * 0.5;
     mouse.atY += ((still ? 0 : mouse.y) - mouse.atY) * ease * 0.5;
 
@@ -224,10 +282,14 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     while (i < order.length - 1 && y > edges[i + 1][0]) i++;
     let j = i;
     let u = 0;
-    let progress = clamp((y - edges[i][0]) / Math.max(1, edges[i][1] - edges[i][0]));
+    let progress = clamp(
+      (y - edges[i][0]) / Math.max(1, edges[i][1] - edges[i][0]),
+    );
     if (y > edges[i][1] && i < order.length - 1) {
       u = clamp((y - edges[i][1]) / (edges[i + 1][0] - edges[i][1]));
-      const hidden = covers.some((c) => c[0] > edges[i][0] && c[1] < edges[i + 1][0]);
+      const hidden = covers.some(
+        (c) => c[0] > edges[i][0] && c[1] < edges[i + 1][0],
+      );
       if (still || hidden) u = u < 0.5 ? 0 : 1;
       progress = 1;
       if (u === 1) {
@@ -255,8 +317,10 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
               : 1.9
             : 0.03;
       const word = stage.words > k ? -1.15 : 0.05;
-      light.demo[k] += (want - light.demo[k]) * (still ? 1 : 1 - Math.exp(-dt * 4));
-      light.start[k] += (word - light.start[k]) * (still ? 1 : 1 - Math.exp(-dt * 3));
+      light.demo[k] +=
+        (want - light.demo[k]) * (still ? 1 : 1 - Math.exp(-dt * 4));
+      light.start[k] +=
+        (word - light.start[k]) * (still ? 1 : 1 - Math.exp(-dt * 3));
     }
 
     /* words leave before the building moves */
@@ -268,21 +332,26 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       const paperBetween = covers.some((c) => c[0] > low && c[0] < high);
       show(k, resting && Math.abs(k - i) === 1 && paperBetween ? 1 : 0);
     });
-    if (covers.some((c) => [scrollY, y].every((v) => v >= c[0] - 1 && v <= c[1] + 1))) {
+    if (
+      covers.some((c) =>
+        [scrollY, y].every((v) => v >= c[0] - 1 && v <= c[1] + 1),
+      )
+    ) {
       counted = 0;
       return;
     }
 
-    /* before drawing: a canvas that changes size is empty until it is drawn again */
-    adapt(now);
+    adapt(now, still || now - scrolledAt > 160 ? REST : MOVE);
 
     /* ---------- camera ---------- */
     const camera = (s: Scene, p: number) => {
       const entering = s.id === "learn" ? (1 - smooth(0, 0.42, p)) * -30 : 0;
-      const pick = <T>(phone: T | undefined, wide: T) => (upright ? (phone ?? wide) : wide);
+      const pick = <T>(phone: T | undefined, wide: T) =>
+        upright ? (phone ?? wide) : wide;
       return {
         yaw: pick(s.yawM, s.yaw) + entering + s.creep[0] * (p - 0.5),
-        pitch: pick(s.pitchM, s.pitch) + s.creep[1] * (p - 0.5) + entering * -0.16,
+        pitch:
+          pick(s.pitchM, s.pitch) + s.creep[1] * (p - 0.5) + entering * -0.16,
         dist: pick(s.distM, s.dist) + s.creep[2] * (p - 0.5),
         target: pick(s.targetM, s.target),
         shift: pick(s.shiftM, s.shift),
@@ -293,15 +362,20 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     const from = camera(a, progress);
     const to = camera(b, resting ? progress : 0);
     /* the hand of the visitor, and a slow breath when there is no hand */
-    const hand = ({ learn: 11, think: 7, people: 2.5 } as Record<string, number>)[near.id] ?? 5;
+    const hand =
+      ({ learn: 11, think: 7, people: 2.5 } as Record<string, number>)[
+        near.id
+      ] ?? 5;
     const breath =
       near.id === "learn"
         ? touch && !still
           ? Math.pow(Math.sin(time * 0.42), 5) * 1.5
           : 0
         : Math.sin(time * 0.45) * (still ? 0 : touch ? 1 : 0.25);
-    const hold = (a.id === "learn" ? smooth(0.4, 0.5, progress) : 1) * (1 - e) + e;
-    const yaw = lerp(from.yaw, to.yaw, e) + mouse.atX * hand + breath * hand * 0.5 * hold;
+    const hold =
+      (a.id === "learn" ? smooth(0.4, 0.5, progress) : 1) * (1 - e) + e;
+    const yaw =
+      lerp(from.yaw, to.yaw, e) + mouse.atX * hand + breath * hand * 0.5 * hold;
     const pitch = lerp(from.pitch, to.pitch, e) + mouse.atY * hand * 0.3;
     const dist = Math.exp(lerp(Math.log(from.dist), Math.log(to.dist), e));
     const target = lerp3(from.target, to.target, e);
@@ -327,7 +401,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         ? lerp(a.seam(k, progress), next, e)
         : a.seam(k, progress) * leaving + next * arriving;
     });
-    const door = resting ? a.door : a.door * (1 - smooth(0, 0.1, u)) + b.door * smooth(0.7, 1, u);
+    const door = resting
+      ? a.door
+      : a.door * (1 - smooth(0, 0.1, u)) + b.door * smooth(0.7, 1, u);
     const dress = near.loose
       ? near.loose === "found"
         ? 1
@@ -341,7 +417,13 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     const poses = blades.map((q) => {
       const A = pose(a, q);
       if (resting) return A;
-      return between(A, pose(b, q), u, (q.j / LEVELS) * 0.62 + q.v * 0.38, stay);
+      return between(
+        A,
+        pose(b, q),
+        u,
+        (q.j / LEVELS) * 0.62 + q.v * 0.38,
+        stay,
+      );
     });
     /* how closely each blade sits against the next: that is where they shade each other */
     const close: number[] = [];
@@ -349,7 +431,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       const A = poses[k];
       const B = poses[k + 1];
       const gap =
-        Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]) - A.h * A.s - B.h * B.s;
+        Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]) -
+        A.h * A.s -
+        B.h * B.s;
       close[k] = (A.sk ?? 0) > 0.5 ? 0 : clamp(1 - gap / 0.4);
     }
     /* front blades first, so what they hide is never shaded */
@@ -361,7 +445,10 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       let low = 0;
       let high = 0;
       if (near.lay === "nave" && q.k % 6 === 3)
-        low = (0.25 + 1.5 * Math.pow(0.5 + 0.5 * Math.cos(q.w * 38 - time * 0.8), 6)) * leaving;
+        low =
+          (0.25 +
+            1.5 * Math.pow(0.5 + 0.5 * Math.cos(q.w * 38 - time * 0.8), 6)) *
+          leaving;
       if (dress) {
         low = q.j === 0 ? door * -1.1 : seams[q.j - 1] * dress;
         high = seams[q.j] * dress;
@@ -369,8 +456,12 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         if (loosePart || (near.lay === "works" && q.j > 4)) low = high = 0;
       }
       if (near.lay === "iris" || (near.lay === "three" && q.j % 3 === 0)) {
-        const turn = (near.lay === "iris" ? q.w : (((q.j / 3) | 0) + q.v) / 4) * 6.283;
-        high = 2.2 * Math.pow(Math.max(0, Math.cos(turn * 2 - time * 0.5)), 10) * leaving;
+        const turn =
+          (near.lay === "iris" ? q.w : (((q.j / 3) | 0) + q.v) / 4) * 6.283;
+        high =
+          2.2 *
+          Math.pow(Math.max(0, Math.cos(turn * 2 - time * 0.5)), 10) *
+          leaving;
       }
       const g = l.g ?? 0;
       renderer.blades.add(
@@ -443,10 +534,22 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     bars(a, stay ? 1 : leaving, progress);
     if (!stay) bars(b, arriving, 0);
     if (door > 0.02)
-      block({ p: [0, 0.7, -0.9], size: [1.5, 0.72, 0.03], power: door * 1.5, kind: 2 });
-    const end = a.end * (resting ? 1 : leaving) + (resting ? 0 : b.end * arriving);
+      block({
+        p: [0, 0.7, -0.9],
+        size: [1.5, 0.72, 0.03],
+        power: door * 1.5,
+        kind: 2,
+      });
+    const end =
+      a.end * (resting ? 1 : leaving) + (resting ? 0 : b.end * arriving);
     if (end > 0.02)
-      block({ p: [0, 3, -54], size: [9, 8, 0.05], on: [0, 0, 0, 12], power: end * 2.4, kind: 2 });
+      block({
+        p: [0, 3, -54],
+        size: [9, 8, 0.05],
+        on: [0, 0, 0, 12],
+        power: end * 2.4,
+        kind: 2,
+      });
     const visitors: [Scene, number][] = resting
       ? [[a, 1]]
       : [
@@ -475,8 +578,14 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
             ? smooth(0.6, 1, progress) * 0.35
             : 0;
     if (thread > 0.02) {
-      const parts = poses.filter((_, k) => blades[k].j < 2 && blades[k].k < KEPT);
-      for (let k = 0; k < parts.length - 1 && k / parts.length <= thread * 1.4; k++) {
+      const parts = poses.filter(
+        (_, k) => blades[k].j < 2 && blades[k].k < KEPT,
+      );
+      for (
+        let k = 0;
+        k < parts.length - 1 && k / parts.length <= thread * 1.4;
+        k++
+      ) {
         const A = middle(parts[k], ARM);
         const B = middle(parts[k + 1], ARM);
         const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
@@ -510,18 +619,31 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       tan,
       floor,
       time,
-      shift: [lerp(from.shift[0], to.shift[0], e), lerp(from.shift[1], to.shift[1], e)],
-      day: lerp(a.day, b.day, smooth(0.15, 0.7, u)),
-      wipe: [b.day, a.day, lerp(-1.01, 1.01 + renderer.aspect, smooth(0.12, 0.72, u))],
+      shift: [
+        lerp(from.shift[0], to.shift[0], e),
+        lerp(from.shift[1], to.shift[1], e),
+      ],
+      day: lerp(a.day, b.day, smooth(0.25, 0.75, u)),
       fog: lerp(a.fog, b.fog, e),
+      glow: [
+        lerp(a.glow[0], b.glow[0], e) * (upright ? 0 : 1),
+        lerp(a.glow[1], b.glow[1], e) + (upright ? 0.25 : 0),
+      ],
       grain: still ? 0 : (now * 0.06) % 64,
       flat: (["think", "learn"] as const)
-        .map((id) => ({ word: words![id], rect: scenes[id].rect, alpha: presence(id) }))
+        .map((id) => ({
+          word: words![id],
+          rect: scenes[id].rect,
+          alpha: presence(id),
+        }))
         .filter((f) => f.alpha > 0.01),
-      wall: wall > 0.01 ? { word: words!.build, ...buildWord, alpha: wall } : undefined,
+      wall:
+        wall > 0.01
+          ? { word: words!.build, ...buildWord, alpha: wall }
+          : undefined,
     };
     const view = renderer.matrixOf(shot);
-    renderer.render(shot, view);
+    renderer.render(shot, view, mode);
 
     /* ---------- labels ---------- */
     const vw = innerWidth;
@@ -534,7 +656,8 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         : b.id === "think"
           ? smooth(0.8, 1, u)
           : 0;
-    const built = a.id === "build" ? (resting ? 1 : 1 - smooth(0.02, 0.3, u)) : 0;
+    const built =
+      a.id === "build" ? (resting ? 1 : 1 - smooth(0.02, 0.3, u)) : 0;
     tags.forEach((g, k) => {
       let alpha = scattered;
       if (g.scene === "build") {
@@ -543,14 +666,22 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       } else if (upright && k % 2) alpha = 0;
       if (alpha >= 0.01) {
         const p: V3 =
-          g.scene === "think" ? middle(poses[g.at], ARM) : [2.35, levelY(g.at) - 1.1, 1.6];
+          g.scene === "think"
+            ? middle(poses[g.at], ARM)
+            : [2.35, levelY(g.at) - 1.1, 1.6];
         const [cx, cy, cw] = [0, 1, 3].map(
-          (r) => view[r] * p[0] + view[r + 4] * p[1] + view[r + 8] * p[2] + view[r + 12],
+          (r) =>
+            view[r] * p[0] +
+            view[r + 4] * p[1] +
+            view[r + 8] * p[2] +
+            view[r + 12],
         );
         const X = ((cx / cw) * 0.5 + 0.5) * vw;
         const Y = (0.5 - (cy / cw) * 0.5) * vh;
-        if (cw < 0.5 || X < 0 || X > vw - (upright ? 150 : 330) || Y < 80) alpha = 0;
-        else g.node.style.transform = `translate(${X.toFixed(1)}px,${(Y - 12).toFixed(1)}px)`;
+        if (cw < 0.5 || X < 0 || X > vw - (upright ? 150 : 330) || Y < 80)
+          alpha = 0;
+        else
+          g.node.style.transform = `translate(${X.toFixed(1)}px,${(Y - 12).toFixed(1)}px)`;
       } else alpha = 0;
       if (alpha !== g.alpha) g.node.style.opacity = String((g.alpha = alpha));
     });
@@ -613,7 +744,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     clearTimeout(settle);
     gone.abort();
     watcher.disconnect();
-    insides.forEach((n) => (n.style.opacity = n.style.pointerEvents = n.style.top = ""));
+    insides.forEach(
+      (n) => (n.style.opacity = n.style.pointerEvents = n.style.top = ""),
+    );
     labels.remove();
     canvas.remove();
     gl.getExtension("WEBGL_lose_context")?.loseContext();

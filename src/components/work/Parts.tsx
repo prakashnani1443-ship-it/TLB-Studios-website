@@ -15,8 +15,8 @@ export function Status({ project }: { project: Project }) {
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <path d={mark} stroke="var(--ink)" strokeWidth={stands ? 8 : 9} />
-        {!stands && <path d={mark} stroke="var(--paper)" strokeWidth="6.6" />}
+        <path d={mark} stroke="var(--white)" strokeWidth={stands ? 8 : 9} />
+        {!stands && <path d={mark} stroke="var(--page)" strokeWidth="6.6" />}
       </svg>
       {project.statusLine}
     </p>
@@ -140,40 +140,6 @@ const screens: Record<string, ReactNode> = {
           <br />
           Ready to publish
         </p>
-      </div>
-    </div>
-  ),
-  "hostel-operations-system": (
-    <div className="ui lt" aria-hidden="true">
-      <div className="pane">
-        <b>Dinner vote</b>
-        <div className="vote">
-          <span style={{ width: "88%" }}>Veg biryani</span>
-          <span style={{ width: "62%" }}>Chapati and dal</span>
-          <span style={{ width: "37%" }}>Tomato rice</span>
-        </div>
-        <b>Tomorrow’s menu</b>
-        <p>
-          Breakfast: idli
-          <br />
-          Lunch: rice, sambar, curd
-          <br />
-          Dinner: veg biryani, raita
-        </p>
-      </div>
-      <div className="pane">
-        <b>To buy for the menu</b>
-        <p>
-          Basmati rice
-          <br />
-          Vegetables
-          <br />
-          Curd
-        </p>
-        <b>Message to parents</b>
-        <div className="box">This week’s menu is ready. Residents chose Wednesday’s dinner.</div>
-        <b>Requests</b>
-        <p>Water filter, second floor</p>
       </div>
     </div>
   ),

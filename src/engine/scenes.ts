@@ -55,9 +55,11 @@ export type Scene = {
   /** how far the camera travels while the section is read: yaw, pitch, distance */
   creep: V3;
   fog: number;
-  /** 1 is ink on paper, 0 is a dark room where light can be seen */
+  /** 0 is the deep blue of the page, 1 a blue room with the light on */
   day: number;
   floor: number;
+  /** centre of the soft light behind everything */
+  glow: [number, number];
   /** cyan light in joint j, p is progress through the section. Below zero is warm. */
   seam: (j: number, p: number) => number;
   /** warm light from the door, and from the far end of the nave */
@@ -74,8 +76,9 @@ const PLAIN = {
   dist: 30,
   shift: [0, 0] as [number, number],
   creep: [0, 0, 0] as V3,
-  day: 1,
+  day: 0,
   floor: 0,
+  glow: [0, 0] as [number, number],
   seam: (() => 0) as Scene["seam"],
   door: 0,
   end: 0,
@@ -101,6 +104,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shiftM: [0.16, 0.56],
       creep: [-7, 0, -1.2],
       fog: 0.022,
+      glow: [0.35, -0.1],
       seam: (j) => 1.25 * Math.exp(-j * 0.16),
       door: 1.5,
       people: [[0.62, 3.25, 0.62]],
@@ -135,6 +139,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       fov: 30,
       creep: [-5, 0, 0],
       fog: 0.0088,
+      glow: [0, -0.45],
       seam: (j, p) => 1.25 * smooth(j / 15, j / 15 + 0.12, p + 0.12),
       people: [[0, 3.2, 0.62]],
     },
@@ -152,6 +157,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       targetM: [-0.6, 4.4, 0],
       shiftM: [0.04, 0.42],
       creep: [-12, 0, 0],
+      day: 1,
       fog: 0.0062,
     },
     ai: {
@@ -165,7 +171,9 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shift: [0.37, 0.02],
       shiftM: [0, 0.075],
       creep: [18, 0, 0],
+      day: 1,
       fog: 0.0062,
+      glow: [0.3, 0],
       people: [[0, 4.6, 1.15]],
     },
     tech: {
@@ -179,25 +187,29 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shift: [0.16, 0.2],
       shiftM: [0.1, 0.06],
       creep: [-14, 0, -1],
+      day: 1,
       fog: 0.0062,
+      glow: [0.2, 0],
       seam: () => 0.9,
     },
     cre: {
       lay: "shell",
       yaw: -26,
       pitch: 4,
-      dist: 31,
+      dist: 33,
       distM: 47,
-      target: [0.6, 6, 0],
+      target: [0.6, 6.9, 0],
+      targetM: [0.6, 6, 0],
       fov: 38,
       shift: [0.36, -0.03],
       shiftM: [0, 0.04],
       creep: [34, 0, 0],
+      day: 1,
       fog: 0.0062,
+      glow: [0.3, 0],
     },
     action: {
       lay: "tower",
-      day: 0,
       yaw: -28,
       pitch: -1,
       dist: 34,
@@ -208,22 +220,24 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shiftM: [0.62, 0.4],
       creep: [8, 0, 0],
       fog: 0.0105,
+      glow: [0.44, -0.3],
       seam: (j) => light.demo[j],
     },
     works: {
       lay: "works",
       yaw: -20,
       pitch: 3,
-      dist: 30,
-      target: [7.2, 3.7, 0],
+      dist: 27,
+      target: [4.3, 3.7, 0],
       fov: 36,
       shift: [0.17, 0.33],
       yawM: -14,
-      distM: 55,
-      targetM: [5.8, 3.7, 0],
+      distM: 42,
+      targetM: [3.2, 3.7, 0],
       shiftM: [0, 0.34],
       creep: [14, 0, 0],
       fog: 0.0115,
+      glow: [0.2, -0.1],
       seam: (j) => (j < 4 ? 1 : 0),
       people: [[-0.1, 2.9, 0.62]],
     },
@@ -239,11 +253,11 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shiftM: [0, 0.4],
       creep: [14, 0, 0],
       fog: 0.0098,
+      glow: [0.35, -0.2],
       seam: () => 0.9 * (1 - 0.9 * smooth(0, 0.3, Math.abs(stage.lab.turn) + stage.lab.bloom)),
     },
     people: {
       lay: "nave",
-      day: 0,
       yaw: 5,
       pitch: -1.5,
       dist: 15,
@@ -254,6 +268,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shiftM: [0, 0.4],
       creep: [-5, 0, -2],
       fog: 0.019,
+      glow: [0.3, 0],
       end: 1,
       people: [[0.1, -9, 1.05]],
     },
@@ -269,6 +284,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       shiftM: [0.02, 0.72],
       creep: [-6, 0, 0],
       fog: 0.0145,
+      glow: [0.4, -0.35],
       door: 0.9,
       seam: (j) => light.start[j],
       people: [[0, 4, 0.62]],

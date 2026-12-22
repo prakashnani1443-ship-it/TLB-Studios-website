@@ -10,7 +10,11 @@ import { projects } from "@/lib/projects";
 import { contact, site } from "@/lib/site-config";
 
 const pillars = [
-  { id: "ai", name: ["Artificial ", "Intelligence"], line: "Reads, prepares and asks." },
+  {
+    id: "ai",
+    name: ["Artificial ", "Intelligence"],
+    line: "Reads, prepares and asks.",
+  },
   { id: "tech", name: ["Technology"], line: "Keeps the work running." },
   { id: "cre", name: ["Creativity"], line: "Makes it worth noticing." },
 ];
@@ -91,7 +95,8 @@ export default function Home() {
           </h1>
           <div className="foot">
             <p className="lead">
-              We design and build AI agents, business software and generative creative work.
+              We design and build AI agents, business software and generative
+              creative work.
             </p>
             <div className="row">
               <a className="btn" href="#start">
@@ -108,27 +113,30 @@ export default function Home() {
         <Scene id="think">
           <h2 className="sr w">Think</h2>
           <p className="lead">
-            Every business starts as loose pieces. A message, a date, a stock count, the one person
-            who knows the answer.
+            Every business starts as loose pieces. A message, a date, a stock
+            count, the one person who knows the answer.
           </p>
         </Scene>
         <Scene id="learn">
           <h2 className="sr w">Learn</h2>
           <p className="lead">
-            The pieces that matter have not moved. We found the place where they make sense.
+            The pieces that matter have not moved. We found the place where they
+            make sense.
           </p>
         </Scene>
         <Scene id="build">
           <h2 className="sr w">Build</h2>
           <p className="lead">
-            Now they carry weight. Each level does one job and stands on the level below.
+            Now they carry weight. Each level does one job and stands on the
+            level below.
           </p>
         </Scene>
 
         <Scene id="pillars">
           <h2 className="sr">Three pillars</h2>
           <p className="lead">
-            TLB stands on three pillars. Take one away and it is a different company.
+            TLB stands on three pillars. Take one away and it is a different
+            company.
           </p>
           <ul className="three">
             {pillars.map((p) => (
@@ -151,17 +159,23 @@ export default function Home() {
             <span>Intelligence</span>
           </h2>
           <div>
-            <p className="lead">Many specialists around one decision. The decision stays yours.</p>
+            <p className="lead">
+              Many specialists around one decision. The decision stays yours.
+            </p>
             <div className="caps">
               <div>
                 <h3>AI agents</h3>
                 <p>
-                  Read messages and records, prepare the reply, and say when something looks wrong.
+                  Read messages and records, prepare the reply, and say when
+                  something looks wrong.
                 </p>
               </div>
               <div>
                 <h3>Business automation</h3>
-                <p>Repeated work runs by itself and stops for a person where it matters.</p>
+                <p>
+                  Repeated work runs by itself and stops for a person where it
+                  matters.
+                </p>
               </div>
             </div>
           </div>
@@ -176,12 +190,15 @@ export default function Home() {
               <div>
                 <h3>Software systems</h3>
                 <p>
-                  One place for customers, orders, tasks and staff, in place of scattered sheets.
+                  One place for customers, orders, tasks and staff, in place of
+                  scattered sheets.
                 </p>
               </div>
               <div>
                 <h3>Digital products</h3>
-                <p>Websites and web apps that customers can use on any phone.</p>
+                <p>
+                  Websites and web apps that customers can use on any phone.
+                </p>
               </div>
             </div>
           </div>
@@ -189,29 +206,37 @@ export default function Home() {
         <Scene id="cre" className="pil">
           <h2>Creativity</h2>
           <div>
-            <p className="lead">The same parts, turned until they surprise you.</p>
+            <p className="lead">
+              The same parts, turned until they surprise you.
+            </p>
             <div className="caps">
               <div>
                 <h3>Generative experiences</h3>
-                <p>Identities, scenes and installations made from rules, so they never run out.</p>
+                <p>
+                  Identities, scenes and installations made from rules, so they
+                  never run out.
+                </p>
               </div>
               <div>
                 <h3>Content systems</h3>
-                <p>A repeatable way to plan, write, approve and publish, in Telugu and English.</p>
+                <p>
+                  A repeatable way to plan, write, approve and publish, in
+                  Telugu and English.
+                </p>
               </div>
             </div>
           </div>
         </Scene>
 
-        <section className="paper" id="ask">
+        <section className="sheet" id="ask">
           <div className="two">
             <h2 className="stp">
               <span>You say it </span>
               <span>plainly.</span>
             </h2>
             <p className="lead">
-              You do not need to know what it is called. These are the five things we build, and
-              what people say just before they need one.
+              You do not need to know what it is called. These are the five
+              things we build, and what people say just before they need one.
             </p>
           </div>
           <ul className="asks">
@@ -228,7 +253,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <Scene id="action" className="night">
+        <Scene id="action">
           <h2 className="stp">
             <span>Put a problem in </span>
             <span>at the ground floor.</span>
@@ -239,14 +264,14 @@ export default function Home() {
         <Scene id="works">
           <h2 className="stp">
             <span>One stands. </span>
-            <span>Two are rising.</span>
+            <span>One is rising.</span>
           </h2>
           <p className="lead">
-            Solid metal is live. Glass is still being built. When a project launches, its building
-            turns to metal.
+            Solid metal is live. Glass is still being built. When a project
+            launches, its building turns to metal.
           </p>
         </Scene>
-        <section className="paper" id="projects">
+        <section className="sheet" id="projects">
           {projects
             .filter((p) => p.featured)
             .map((p) => (
@@ -270,7 +295,11 @@ export default function Home() {
                   <Section project={p} />
                 </div>
                 <Facts project={p} />
-                <Link className="line" href={`/work/${p.slug}`} prefetch={false}>
+                <Link
+                  className="line"
+                  href={`/work/${p.slug}`}
+                  prefetch={false}
+                >
                   More about {p.title}
                 </Link>
               </article>
@@ -285,15 +314,15 @@ export default function Home() {
           <Lab />
         </Scene>
 
-        <Scene id="people" className="night">
+        <Scene id="people">
           <h2 className="stp">
             <span>Cyan is the machine. </span>
             <span>Warm light </span>
             <span>is a person.</span>
           </h2>
           <p className="lead">
-            Software can do the reading, the sorting and the drafting. Someone still has to decide,
-            and we build that moment in on purpose.
+            Software can do the reading, the sorting and the drafting. Someone
+            still has to decide, and we build that moment in on purpose.
           </p>
         </Scene>
 
@@ -308,9 +337,6 @@ export default function Home() {
             <span>Telugu and English</span>
             <a href={contact.instagram} target="_blank" rel="noopener">
               Instagram {contact.instagramHandle}
-            </a>
-            <a href={site.tlbOsUrl} target="_blank" rel="noopener">
-              TLB-OS login
             </a>
           </footer>
         </Scene>

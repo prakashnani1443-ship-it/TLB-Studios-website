@@ -1,6 +1,16 @@
 // Everything that talks to the graphics card: programs, the two meshes, the
 // render targets, and the order in which one picture is drawn.
-import { PI, RAD, lookAt, mulMat, norm, perspective, clamp, lerp, type V3 } from "./maths";
+import {
+  PI,
+  RAD,
+  lookAt,
+  mulMat,
+  norm,
+  perspective,
+  clamp,
+  lerp,
+  type V3,
+} from "./maths";
 import type { Rect } from "./scenes";
 import {
   BACKDROP_FRAG,
@@ -34,10 +44,9 @@ export type Shot = {
   tan: number;
   shift: [number, number];
   day: number;
-  /** day below the edge, day above it, height of the edge */
-  wipe: V3;
   fog: number;
   floor: number;
+  glow: [number, number];
   time: number;
   grain: number;
   /** drawn flat behind the blades */
@@ -68,7 +77,10 @@ export function createRenderer(gl: WebGL2RenderingContext) {
   };
   const program = (vert: string, frag: string) => {
     const p = gl.createProgram();
-    const parts = [shader(gl.VERTEX_SHADER, vert), shader(gl.FRAGMENT_SHADER, frag)];
+    const parts = [
+      shader(gl.VERTEX_SHADER, vert),
+      shader(gl.FRAGMENT_SHADER, frag),
+    ];
     parts.forEach((s) => gl.attachShader(p, s));
     gl.linkProgram(p);
     let found: Record<string, WebGLUniformLocation> | undefined;
@@ -79,8 +91,15 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         if (found) return found;
         found = {};
         if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
-          console.error(gl.getProgramInfoLog(p), ...parts.map((s) => gl.getShaderInfoLog(s)));
-        for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+          console.error(
+            gl.getProgramInfoLog(p),
+            ...parts.map((s) => gl.getShaderInfoLog(s)),
+          );
+        for (
+          let i = 0;
+          i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+          i++
+        ) {
           const { name } = gl.getActiveUniform(p, i)!;
           found[name] = gl.getUniformLocation(p, name)!;
         }
@@ -126,7 +145,9 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       [-1, 1, 90],
       [-1, -1, 180],
       [1, -1, 270],
-    ].flatMap(([x, y, a]) => [0, 45, 90].map((d) => [x, y, ...cosSin((a + d) * RAD)]));
+    ].flatMap(([x, y, a]) =>
+      [0, 45, 90].map((d) => [x, y, ...cosSin((a + d) * RAD)]),
+    );
     const n = outline.length;
     for (const [z, a, b] of [
       [1, 0, 1],
@@ -134,8 +155,10 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       [-1, 1, 0],
       [-1, 0, -1],
     ])
-      for (const [x, y, nx, ny] of outline) v.push(x, y, z, 9, nx * a, ny * a, b, 0);
-    for (let i = 1; i < n - 1; i++) ix.push(0, i, i + 1, 3 * n, 3 * n + i + 1, 3 * n + i);
+      for (const [x, y, nx, ny] of outline)
+        v.push(x, y, z, 9, nx * a, ny * a, b, 0);
+    for (let i = 1; i < n - 1; i++)
+      ix.push(0, i, i + 1, 3 * n, 3 * n + i + 1, 3 * n + i);
     return { v, ix, n, rows: 3 };
   }
 
@@ -226,7 +249,11 @@ export function createRenderer(gl: WebGL2RenderingContext) {
   const quad = gl.createVertexArray();
   gl.bindVertexArray(quad);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+    gl.STATIC_DRAW,
+  );
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const strip = () => {
@@ -235,7 +262,12 @@ export function createRenderer(gl: WebGL2RenderingContext) {
   };
 
   /* ---------- render targets ---------- */
-  const texture = (w: number, h: number, format: number = gl.R11F_G11F_B10F, mips = false) => {
+  const texture = (
+    w: number,
+    h: number,
+    format: number = gl.R11F_G11F_B10F,
+    mips = false,
+  ) => {
     const t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);
     const levels = mips ? 1 + Math.floor(Math.log2(Math.max(w, h))) : 1;
@@ -253,37 +285,88 @@ export function createRenderer(gl: WebGL2RenderingContext) {
   const depthBuffer = (w: number, h: number, samples: number) => {
     const r = gl.createRenderbuffer()!;
     gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
+    gl.renderbufferStorageMultisample(
+      gl.RENDERBUFFER,
+      samples,
+      gl.DEPTH_COMPONENT24,
+      w,
+      h,
+    );
+    gl.framebufferRenderbuffer(
+      gl.FRAMEBUFFER,
+      gl.DEPTH_ATTACHMENT,
+      gl.RENDERBUFFER,
+      r,
+    );
     return r;
   };
-  const createTarget = (w: number, h: number, { mips = false, depth = false } = {}): Target => {
-    const t = texture(w, h, undefined, mips);
+  const createTarget = (
+    w: number,
+    h: number,
+    { mips = false, depth = false, format = gl.R11F_G11F_B10F as number } = {},
+  ): Target => {
+    const t = texture(w, h, format, mips);
     const frame = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    return { frame, texture: t, depth: depth ? depthBuffer(w, h, 0) : undefined, w, h };
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      t,
+      0,
+    );
+    return {
+      frame,
+      texture: t,
+      depth: depth ? depthBuffer(w, h, 0) : undefined,
+      w,
+      h,
+    };
   };
 
   const shadowMap = texture(SHADOW, SHADOW, gl.DEPTH_COMPONENT24);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_COMPARE_MODE,
+    gl.COMPARE_REF_TO_TEXTURE,
+  );
   const shadowFrame = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.DEPTH_ATTACHMENT,
+    gl.TEXTURE_2D,
+    shadowMap,
+    0,
+  );
   gl.drawBuffers([gl.NONE]);
 
   let W = 0;
   let HH = 0;
-  let sized:
-    | {
-        smooth: { frame: WebGLFramebuffer; colour: WebGLRenderbuffer; depth: WebGLRenderbuffer };
-        main: Target;
-        mirror: Target;
-        blooms: Target[];
-      }
-    | undefined;
+  type Size = {
+    smooth: {
+      frame: WebGLFramebuffer;
+      colour: WebGLRenderbuffer;
+      depth: WebGLRenderbuffer;
+    };
+    main: Target;
+    mirror: Target;
+    blooms: Target[];
+  };
+  /** One set for a picture at rest, one for a picture in motion: changing over costs nothing. */
+  const sizes: (Size | undefined)[] = [];
 
-  function resize(w: number, h: number) {
+  function resize(w: number, h: number, shares: number[]) {
+    W = Math.max(8, Math.round(w));
+    HH = Math.max(8, Math.round(h));
+    gl.canvas.width = W;
+    gl.canvas.height = HH;
+    shares.forEach((share, k) => reshape(k, share));
+  }
+
+  /** Gives one set a share of the full resolution. */
+  function reshape(k: number, share: number) {
+    const sized = sizes[k];
     if (sized) {
       for (const t of [sized.main, sized.mirror, ...sized.blooms]) {
         gl.deleteFramebuffer(t.frame);
@@ -294,29 +377,35 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       gl.deleteRenderbuffer(sized.smooth.colour);
       gl.deleteRenderbuffer(sized.smooth.depth);
     }
-    W = Math.max(8, Math.round(w));
-    HH = Math.max(8, Math.round(h));
-    gl.canvas.width = W;
-    gl.canvas.height = HH;
-
+    const w = Math.max(8, Math.round(W * share));
+    const h = Math.max(8, Math.round(HH * share));
     const frame = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     const colour = gl.createRenderbuffer()!;
     gl.bindRenderbuffer(gl.RENDERBUFFER, colour);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.R11F_G11F_B10F, W, HH);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, colour);
-    const depth = depthBuffer(W, HH, 4);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGB10_A2, w, h);
+    gl.framebufferRenderbuffer(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.RENDERBUFFER,
+      colour,
+    );
+    const depth = depthBuffer(w, h, 4);
 
     const blooms: Target[] = [];
-    for (let i = 1, bw = W, bh = HH; i < 6; i++) {
+    for (let i = 1, bw = w, bh = h; i < 6; i++) {
       bw = Math.max(2, bw >> 1);
       bh = Math.max(2, bh >> 1);
       blooms.push(createTarget(bw, bh));
     }
-    sized = {
+    sizes[k] = {
       smooth: { frame, colour, depth },
-      main: createTarget(W, HH),
-      mirror: createTarget((W * 0.4) | 0, (HH * 0.4) | 0, { mips: true, depth: true }),
+      main: createTarget(w, h, { format: gl.RGB10_A2 }),
+      mirror: createTarget((w * 0.45) | 0, (h * 0.45) | 0, {
+        format: gl.RGB10_A2,
+        mips: true,
+        depth: true,
+      }),
       blooms,
     };
   }
@@ -328,36 +417,59 @@ export function createRenderer(gl: WebGL2RenderingContext) {
 
   /** Where a camera stands, as one matrix. */
   const matrixOf = (s: Shot) =>
-    mulMat(perspective(s.tan, W / HH, 0.3, 260, s.shift[0], s.shift[1]), lookAt(s.eye, s.target));
+    mulMat(
+      perspective(s.tan, W / HH, 0.3, 260, s.shift[0], s.shift[1]),
+      lookAt(s.eye, s.target),
+    );
 
-  function render(s: Shot, view: Float32Array) {
-    if (!sized) return;
-    const { main, mirror, smooth, blooms } = sized;
+  function render(s: Shot, view: Float32Array, k: number) {
+    const size = sizes[k];
+    if (!size) return;
+    const { main, mirror, smooth, blooms } = size;
     for (const m of meshes) {
       gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.solid, 0, m.solids * STRIDE);
       if (m.glasses)
-        gl.bufferSubData(gl.ARRAY_BUFFER, m.solids * STRIDE * 4, m.glass, 0, m.glasses * STRIDE);
+        gl.bufferSubData(
+          gl.ARRAY_BUFFER,
+          m.solids * STRIDE * 4,
+          m.glass,
+          0,
+          m.glasses * STRIDE,
+        );
     }
 
     /* the sun looks at whatever the camera looks at */
     const reach = clamp(s.dist * s.tan * 1.5, 7, 22);
-    const lit: V3 = [s.target[0], Math.max(s.floor, s.target[1] * 0.75), s.target[2]];
-    const from: V3 = [lit[0] + SUN[0] * 40, lit[1] + SUN[1] * 40, lit[2] + SUN[2] * 40];
+    const lit: V3 = [
+      s.target[0],
+      Math.max(s.floor, s.target[1] * 0.75),
+      s.target[2],
+    ];
+    const from: V3 = [
+      lit[0] + SUN[0] * 40,
+      lit[1] + SUN[1] * 40,
+      lit[2] + SUN[2] * 40,
+    ];
     const sunView = mulMat(
       // prettier-ignore
       new Float32Array([1 / reach, 0, 0, 0, 0, 1 / reach, 0, 0, 0, 0, -2 / 80, 0, 0, 0, -1, 1]),
       lookAt(from, lit),
     );
 
-    const bind = (pr: Program, vp: Float32Array, w: number, h: number, clip: number) => {
+    const bind = (
+      pr: Program,
+      vp: Float32Array,
+      w: number,
+      h: number,
+      clip: number,
+    ) => {
       gl.useProgram(pr.p);
       const n = pr.u;
       gl.uniformMatrix4fv(n.VP, false, vp);
       gl.uniform3fv(n.eye, s.eye);
       gl.uniform4f(n.look, s.day, s.fog, s.time, s.floor);
-      gl.uniform2f(n.frame, 1 / w, 1 / h);
-      if (n.wipe) gl.uniform3fv(n.wipe, s.wipe);
+      gl.uniform4f(n.frame, 1 / w, 1 / h, s.glow[0], s.glow[1]);
       if (n.pxk) gl.uniform1f(n.pxk, (2 * s.tan) / h);
       if (n.clip) gl.uniform1f(n.clip, clip);
       if (n.SM) {
@@ -376,7 +488,14 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer);
       const first = glass ? m.solids * STRIDE * 4 : 0;
       for (let l = 0; l < 6; l++)
-        gl.vertexAttribPointer(2 + l, 4, gl.FLOAT, false, STRIDE * 4 * skip, first + l * 16);
+        gl.vertexAttribPointer(
+          2 + l,
+          4,
+          gl.FLOAT,
+          false,
+          STRIDE * 4 * skip,
+          first + l * 16,
+        );
       gl.drawElementsInstanced(gl.TRIANGLES, m.points, gl.UNSIGNED_SHORT, 0, n);
     };
     const drawWord = (
@@ -421,7 +540,13 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     gl.uniform1f(programs.shadow.u.pxk, 0);
     draw(blades);
 
-    const scene = (vp: Float32Array, w: number, h: number, clip: number, mirrored: boolean) => {
+    const scene = (
+      vp: Float32Array,
+      w: number,
+      h: number,
+      clip: number,
+      mirrored: boolean,
+    ) => {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);
       bind(programs.backdrop, vp, w, h, clip);
@@ -436,7 +561,8 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         strip();
         gl.enable(gl.CULL_FACE);
         gl.disable(gl.DEPTH_TEST);
-        for (const f of s.flat) drawWord(vp, w, h, f.word, f.rect, [0, 0, 0, 0], 1, f.alpha);
+        for (const f of s.flat)
+          drawWord(vp, w, h, f.word, f.rect, [0, 0, 0, 0], 1, f.alpha * 0.92);
       }
       gl.enable(gl.DEPTH_TEST);
       gl.frontFace(mirrored ? gl.CW : gl.CCW);
@@ -448,7 +574,10 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       ); /* the reflection is soft: every second blade is enough */
       if (blocks.solids) {
         bind(programs.light, vp, w, h, clip);
+        /* a person has no edges of their own: let the samples round them off */
+        gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         draw(blocks);
+        gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       }
       if (s.wall) {
         /* the word stands on the floor and rises with its section */
@@ -462,7 +591,10 @@ export function createRenderer(gl: WebGL2RenderingContext) {
           [0, 0, (word.w * cap) / 2, (word.h * cap) / 2],
           [x, foot, -2.4, 0],
           2,
-          alpha,
+          alpha *
+            (mirrored
+              ? 0.38
+              : 0.95) /* its reflection stays quieter than the text laid over it */,
         );
       }
       if (blades.glasses) {
@@ -490,12 +622,16 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     gl.generateMipmap(gl.TEXTURE_2D);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, smooth.frame);
-    gl.viewport(0, 0, W, HH);
-    scene(view, W, HH, -99, false);
+    gl.viewport(0, 0, main.w, main.h);
+    scene(view, main.w, main.h, -99, false);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, smooth.frame);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, main.frame);
-    gl.blitFramebuffer(0, 0, W, HH, 0, 0, W, HH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+    // prettier-ignore
+    gl.blitFramebuffer(0, 0, main.w, main.h, 0, 0, main.w, main.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [
+      gl.COLOR_ATTACHMENT0,
+      gl.DEPTH_ATTACHMENT,
+    ]);
 
     /* light spills over: halve the picture five times, then add it back up */
     gl.disable(gl.DEPTH_TEST);
@@ -509,7 +645,13 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       gl.viewport(0, 0, b.w, b.h);
       gl.bindTexture(gl.TEXTURE_2D, source.texture);
       const step = k ? 0.75 : 0.5;
-      gl.uniform4f(down.u.k, step / source.w, step / source.h, k ? 0 : lerp(0.42, 1.5, s.day), 0);
+      gl.uniform4f(
+        down.u.k,
+        step / source.w,
+        step / source.h,
+        k ? 0 : lerp(0.42, 1.5, s.day),
+        0,
+      );
       strip();
       source = b;
     });
@@ -533,7 +675,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     gl.useProgram(finish.p);
     gl.uniform1i(finish.u.a, 0);
     gl.uniform1i(finish.u.b, 2);
-    gl.uniform4f(finish.u.k, lerp(0.17, 0.07, s.day), s.grain, 0, 0);
+    gl.uniform4f(finish.u.k, lerp(0.1, 0.05, s.day), s.day, s.grain, 0);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, blooms[0].texture);
     gl.activeTexture(gl.TEXTURE0);
@@ -544,6 +686,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
   return {
     ready,
     resize,
+    reshape,
     begin,
     render,
     matrixOf,

@@ -21,7 +21,7 @@ function drawWord(
   const LEAD = 1.15;
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d")!;
-  const font = `${weight} ${rows.length > 1 ? 300 : 420}px ${family}`;
+  const font = `${weight} ${rows.length > 1 ? 720 : 900}px ${family}`;
   pen.font = font;
   const cap = pen.measureText("H").actualBoundingBoxAscent;
 

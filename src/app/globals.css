@@ -1,11 +1,32 @@
-/* Two colours: ink on paper. A dark room turns them round, and only there is light allowed. */
+/* The design system. One blue at four depths, white to read, cyan for the machine,
+   warm light for a person. Corners are square and nothing casts a shadow: depth is
+   only ever a lighter blue. */
 :root {
-  --paper: #ece8e1;
-  --ink: #0c0e10;
+  /* depth: the air of the scenes, a page of text, what lies on it, what is cut into it */
+  --night: #06111b;
+  --page: #0a1e2d;
+  --raise: #112d41;
+  --well: #071724;
+  /* reading */
+  --white: #edf4f8;
+  --soft: #abc2d0;
+  --ink: #06111b;
+  /* rules between things, and the edge of a thing */
+  --line: #9fd0ea33;
+  --edge: #9fd0ea85;
+  /* meaning */
   --cyan: #00d2e8;
-  --focus: var(--ink);
+  --warm: #ffe3b8;
+  /* space */
   --g: clamp(20px, 3.4vw, 56px);
-  color-scheme: light;
+  --gap: clamp(20px, 3vw, 52px);
+  --cols: 1.62fr 1fr;
+  --fade: 110px;
+  /* movement */
+  --fast: 0.2s;
+  --slow: 0.5s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -13,7 +34,7 @@
   min-width: 0;
 }
 html {
-  background: var(--paper);
+  background: var(--night);
   scroll-behavior: smooth;
 }
 html[data-still] {
@@ -28,7 +49,7 @@ body {
     Optima,
     Candara,
     sans-serif;
-  color: var(--ink);
+  color: var(--white);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -47,7 +68,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
 .stage canvas {
@@ -72,8 +93,8 @@ button {
   position: fixed;
   left: 16px;
   top: -80px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--white);
+  color: var(--ink);
   padding: 12px 18px;
   z-index: 30;
 }
@@ -90,15 +111,6 @@ header {
   gap: 30px;
   padding: 18px var(--g);
   pointer-events: none;
-}
-/* What floats over the scenes takes its colour from what is under it. This
-   one turns to exactly the ink on paper, and to paper in a dark room. */
-.chrome header,
-.rail,
-.dock {
-  color: #e0dad1;
-  --focus: currentColor;
-  mix-blend-mode: difference;
 }
 header > * {
   pointer-events: auto;
@@ -129,10 +141,16 @@ header .hd {
 header button:hover {
   text-decoration: underline;
 }
-.chrome.onp header {
-  color: var(--ink);
-  background: var(--paper);
-  mix-blend-mode: normal;
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -12px;
+  z-index: -1;
+  background: linear-gradient(#06111bd9, #06111b99 45%, #06111b00);
+}
+/* over a page of text nothing may show through the menu */
+.chrome.onp header::before {
+  background: linear-gradient(var(--page) 72%, #0a1e2d00);
 }
 .rail {
   position: fixed;
@@ -144,7 +162,7 @@ header button:hover {
   flex-direction: column-reverse;
   list-style: none;
   padding: 0;
-  transition: opacity 0.3s;
+  transition: opacity var(--slow) var(--ease);
 }
 .chrome.onm .rail {
   opacity: 0;
@@ -173,13 +191,13 @@ header button:hover {
   stroke-linejoin: round;
   opacity: 0.42;
   transition:
-    opacity 0.3s,
-    stroke 0.3s;
+    opacity var(--fast) var(--ease),
+    stroke var(--fast) var(--ease);
 }
 .rail span {
   opacity: 0;
   translate: 6px 0;
-  transition: 0.25s;
+  transition: var(--fast) var(--ease);
 }
 .rail a:hover span,
 .rail a:focus-visible span,
@@ -191,19 +209,11 @@ header button:hover {
   opacity: 1;
 }
 .rail a[aria-current] path {
+  stroke: var(--cyan);
   opacity: 1;
   stroke-width: 5;
 }
 
-/* Where letters cross the monument they turn to paper, stroke by stroke. In
-   this blend these two values come out as exactly ink and paper. */
-html:not(.nogl) main > section:not(.paper, .night) > .in {
-  --ink: #e0dad1;
-  --paper: #000;
-  --focus: var(--ink);
-  color: var(--ink);
-  mix-blend-mode: difference;
-}
 section {
   position: relative;
 }
@@ -218,14 +228,10 @@ section {
   justify-content: flex-end;
   align-items: flex-start;
 }
-.night {
-  color: var(--paper);
-  --focus: var(--cyan);
-}
 /* one voice, two extremes: hairline letters the size of a wall, and a firm small hand beside them */
 h1,
 h2 {
-  font-weight: 170;
+  font-weight: 200;
   letter-spacing: -0.032em;
   line-height: 0.9;
 }
@@ -255,7 +261,7 @@ h3 {
 .lead {
   font-size: clamp(21px, 1.95vw, 32px);
   line-height: 1.24;
-  font-weight: 330;
+  font-weight: 390;
   max-width: 31ch;
   text-wrap: pretty;
 }
@@ -272,18 +278,14 @@ h3 {
   min-height: 52px;
   padding: 0 26px;
   border: 0;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--white);
+  color: var(--ink);
   font-weight: 650;
   text-decoration: none;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background var(--fast) var(--ease);
 }
 .btn:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--cyan);
 }
 .line {
   background: none;
@@ -302,7 +304,7 @@ h3 {
 .note {
   font-size: 16px;
   line-height: 1.4;
-  opacity: 0.8;
+  color: var(--soft);
   max-width: 56ch;
 }
 
@@ -375,7 +377,7 @@ h3 {
   border-top: 1px solid currentColor;
 }
 .tags .think {
-  background: var(--paper);
+  background: #06111bd9;
   padding: 5px 12px 5px 30px;
   translate: 0 -5px;
 }
@@ -399,11 +401,12 @@ h3 {
 #pillars li a {
   text-decoration: none;
   display: block;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-top: 1px solid var(--edge);
   padding-top: 14px;
+  transition: border-color var(--fast) var(--ease);
 }
 #pillars li a:hover {
-  border-color: var(--ink);
+  border-color: var(--cyan);
 }
 #pillars li b {
   display: block;
@@ -422,7 +425,7 @@ h3 {
   max-width: 24ch;
 }
 .pil h2 {
-  margin-bottom: 0.16em;
+  margin-bottom: 0.24em;
 }
 .caps {
   display: grid;
@@ -436,16 +439,21 @@ h3 {
   margin-bottom: 5px;
 }
 
-/* pages that slide over the scenes */
-.paper {
-  background: var(--paper);
+/* pages of text: the scene sinks into them and rises out of them again */
+.sheet {
+  background: linear-gradient(
+    #0a1e2d00,
+    var(--page) var(--fade),
+    var(--page) calc(100% - var(--fade)),
+    #0a1e2d00
+  );
   z-index: 2;
-  padding: clamp(120px, 13vw, 220px) var(--g) clamp(90px, 10vw, 170px);
+  padding: clamp(130px, 13vw, 220px) var(--g) clamp(130px, 13vw, 220px);
 }
 .two {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 24px 5vw;
+  grid-template-columns: var(--cols);
+  gap: 24px var(--gap);
   align-items: end;
 }
 .asks {
@@ -455,10 +463,10 @@ h3 {
 }
 .asks li {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 10px 5vw;
+  grid-template-columns: var(--cols);
+  gap: 10px var(--gap);
   align-items: end;
-  border-top: 1px solid #0c0e1040;
+  border-top: 1px solid var(--line);
   padding: clamp(20px, 2.3vw, 40px) 0 clamp(26px, 3vw, 52px);
 }
 .asks q {
@@ -486,7 +494,7 @@ h3 {
 }
 .asks small {
   font-size: 16px;
-  color: #0c0e10b8;
+  color: var(--soft);
   display: block;
   margin-top: 8px;
 }
@@ -567,31 +575,29 @@ h3 {
   grid-template-columns: 82px 1fr;
   gap: 14px;
   padding: 9px 0;
-  border-top: 1px solid #ece8e126;
+  border-top: 1px solid var(--line);
   min-height: 62px;
   transition:
-    color 0.4s,
-    border-color 0.6s;
-  color: #ece8e194;
+    color var(--slow) var(--ease),
+    border-color var(--slow) var(--ease);
+  color: var(--soft);
 }
 .steps b {
   font-weight: 650;
 }
 .steps li.on {
-  color: var(--paper);
+  color: var(--white);
   border-color: var(--cyan);
 }
 .steps li.me {
-  border-color: #ffe3b8;
+  border-color: var(--warm);
 }
 .steps p {
   line-height: 1.3;
   font-size: 17px;
 }
 .doc {
-  background: var(--paper);
-  color: var(--ink);
-  --focus: var(--ink);
+  background: var(--raise);
   padding: 20px 22px 18px;
   display: flex;
   flex-direction: column;
@@ -630,21 +636,20 @@ h3 {
 }
 .doc textarea {
   height: 112px;
-  background: #fff;
+  background: var(--well);
   border: 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--edge);
   font-size: 17px;
   line-height: 1.35;
   resize: none;
   padding: 9px 11px;
   margin: 4px 0 0;
-  color: var(--ink);
 }
 .doc textarea:disabled {
   background: none;
   opacity: 1;
-  border-color: #0c0e1033;
-  -webkit-text-fill-color: var(--ink);
+  border-color: var(--line);
+  -webkit-text-fill-color: var(--white);
 }
 .doc .ask {
   display: flex;
@@ -667,14 +672,14 @@ h3 {
 /* projects */
 .prj + .prj {
   margin-top: clamp(90px, 10vw, 180px);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
   padding-top: 18px;
 }
 .prj .two {
   margin-bottom: clamp(26px, 3vw, 48px);
 }
 .prj h3 {
-  font-weight: 180;
+  font-weight: 205;
   font-size: clamp(46px, 7vw, 130px);
   line-height: 0.9;
   letter-spacing: -0.03em;
@@ -694,8 +699,8 @@ h3 {
 }
 .spread {
   display: grid;
-  grid-template-columns: 1.62fr 1fr;
-  gap: clamp(20px, 3vw, 52px);
+  grid-template-columns: var(--cols);
+  gap: var(--gap);
   align-items: stretch;
 }
 figure {
@@ -706,7 +711,7 @@ figure {
 figcaption {
   font-size: 16px;
   margin-top: 10px;
-  color: #0c0e10c4;
+  color: var(--soft);
 }
 .facts {
   display: grid;
@@ -724,8 +729,7 @@ figcaption {
 }
 .ui {
   flex: 1;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--raise);
   font-size: 16px;
   line-height: 1.35;
   display: grid;
@@ -733,20 +737,20 @@ figcaption {
   min-height: 420px;
 }
 .ui .side {
-  border-right: 1px solid #ece8e11f;
+  border-right: 1px solid var(--line);
   padding: 20px 16px;
   display: grid;
   gap: 13px;
   align-content: start;
-  color: #ece8e1b0;
+  color: var(--soft);
 }
 .ui .side b {
-  color: #fff;
+  color: var(--white);
   font-size: 17px;
   margin-bottom: 8px;
 }
 .ui .side .now {
-  color: #fff;
+  color: var(--white);
   font-weight: 650;
 }
 .ui .main {
@@ -766,12 +770,12 @@ figcaption {
 .ui td {
   text-align: left;
   padding: 10px 12px 10px 0;
-  border-bottom: 1px solid #ece8e11f;
+  border-bottom: 1px solid var(--line);
   font-weight: 450;
   vertical-align: top;
 }
 .ui th {
-  color: #ece8e1a8;
+  color: var(--soft);
   font-size: 14px;
 }
 .ui .fl {
@@ -779,21 +783,19 @@ figcaption {
   gap: 8px 20px;
   flex-wrap: wrap;
   margin-bottom: 12px;
-  color: #ece8e1b8;
+  color: var(--soft);
 }
 .ui .fl span {
-  border-bottom: 1px solid #ece8e155;
+  border-bottom: 1px solid var(--edge);
   padding-bottom: 3px;
 }
 .ui.lt {
   font-size: 17px;
-  background: #ffffff80;
-  color: var(--ink);
   grid-template-columns: 1fr 1fr;
 }
 .ui.lt .pane {
   padding: 22px;
-  border-right: 1px solid #0c0e101f;
+  border-right: 1px solid var(--line);
 }
 .ui.lt .pane:last-child {
   border: 0;
@@ -808,8 +810,8 @@ figcaption {
   margin-bottom: 20px;
 }
 .ui.lt .box {
-  background: #fff;
-  border-bottom: 1px solid #0c0e1055;
+  background: var(--well);
+  border-bottom: 1px solid var(--edge);
   padding: 10px 12px;
   margin-bottom: 16px;
 }
@@ -823,24 +825,13 @@ figcaption {
 .week i {
   font-style: normal;
   font-weight: 500;
-  background: #0c0e100d;
+  background: var(--well);
   min-height: 62px;
   padding: 5px 6px;
 }
 .week .f {
-  background: var(--ink);
-  color: #fff;
-}
-.vote {
-  display: grid;
-  gap: 9px;
-  margin-bottom: 18px;
-}
-.vote span {
-  display: block;
-  border-bottom: 7px solid #0c0e10;
-  padding-bottom: 3px;
-  white-space: nowrap;
+  background: var(--cyan);
+  color: var(--ink);
 }
 /* section drawings: a solid floor exists, a dashed floor does not yet */
 .sec {
@@ -853,7 +844,7 @@ figcaption {
 }
 .sec li {
   flex: 1;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--edge);
   border-top-width: 0;
   padding: 12px 16px;
   display: grid;
@@ -867,7 +858,7 @@ figcaption {
 }
 .sec li.no {
   border-style: dashed;
-  color: #0c0e10c4;
+  color: var(--soft);
 }
 .sec b {
   font-weight: 700;
@@ -880,7 +871,7 @@ figcaption {
 }
 .roof path {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--edge);
   stroke-dasharray: 4 4;
   vector-effect: non-scaling-stroke;
 }
@@ -906,7 +897,7 @@ figcaption {
   width: 100%;
 }
 .name::placeholder {
-  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  color: var(--soft);
 }
 .slide {
   display: grid;
@@ -932,14 +923,14 @@ input[type="range"]::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   margin-top: -11px;
-  background: var(--ink);
+  background: var(--white);
   rotate: 45deg;
   border: 0;
 }
 input[type="range"]::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  background: var(--ink);
+  background: var(--white);
   border: 0;
   border-radius: 0;
   rotate: 45deg;
@@ -958,16 +949,16 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   height: 92px;
   resize: none;
-  background: var(--paper);
+  background: #071724d9;
   border: 0;
-  border-bottom: 1px solid var(--ink);
-  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  padding: 12px 14px;
   font-size: 20px;
   display: block;
   margin: 6px 0 16px;
 }
 #msg::placeholder {
-  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  color: var(--soft);
 }
 footer {
   display: flex;
@@ -989,9 +980,8 @@ dialog {
   max-width: none;
   height: 100%;
   max-height: none;
-  background: var(--ink);
-  color: var(--paper);
-  --focus: var(--cyan);
+  background: var(--night);
+  color: var(--white);
   padding: 18px var(--g);
 }
 dialog[open] {
@@ -1026,7 +1016,7 @@ dialog button {
   font-size: min(6.4vh, 58px);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  border-top: 1px solid #ece8e11f;
+  border-top: 1px solid var(--line);
   padding: 2px 0;
 }
 .dir a small {
@@ -1037,7 +1027,7 @@ dialog button {
 }
 .dir a:hover,
 .dir a:focus-visible {
-  border-color: var(--paper);
+  border-color: var(--cyan);
 }
 .dir a:hover small {
   opacity: 1;
@@ -1064,14 +1054,18 @@ dialog button {
   margin-top: 26px;
 }
 
-/* project pages: the same paper, one building to a page */
+/* project pages: one building to a page */
 .page {
+  background: linear-gradient(var(--night), var(--page) 420px);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
 .page header {
   position: static;
+}
+.page header::before {
+  display: none;
 }
 .page main {
   flex: 1;
@@ -1091,15 +1085,12 @@ dialog button {
 .page .spread {
   margin-top: clamp(36px, 5vw, 84px);
 }
-.page .one {
-  grid-template-columns: minmax(0, 860px);
-}
 .lists {
   display: grid;
-  grid-template-columns: 1.62fr 1fr;
-  gap: 34px clamp(20px, 3vw, 52px);
+  grid-template-columns: var(--cols);
+  gap: 34px var(--gap);
   margin-top: clamp(48px, 6vw, 96px);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
   padding-top: 18px;
 }
 .lists h2,
@@ -1129,7 +1120,7 @@ dialog button {
 .page footer {
   margin: 0;
   padding: 18px var(--g) 26px;
-  border-top: 1px solid #0c0e1040;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-height: 820px) and (min-width: 821px) {
@@ -1208,10 +1199,8 @@ dialog button {
     text-decoration: underline;
   }
   .chrome.onb .dock {
-    color: var(--ink);
-    background: var(--paper);
-    border-top: 1px solid #0c0e1030;
-    mix-blend-mode: normal;
+    background: var(--page);
+    border-top: 1px solid var(--line);
   }
   .in {
     padding: 70px var(--g) 84px;
@@ -1221,6 +1210,10 @@ dialog button {
   }
   .stp span:nth-child(3) {
     margin-left: 0.25em;
+  }
+  h2,
+  .prj h3 {
+    font-weight: 235;
   }
   h1 {
     font-size: 16.6vw;
@@ -1268,6 +1261,7 @@ dialog button {
   }
   #pillars li b {
     font-size: 11.4vw;
+    line-height: 1.12;
     min-height: 0;
     white-space: nowrap;
   }
@@ -1296,8 +1290,8 @@ dialog button {
   .caps h3 {
     font-size: 19px;
   }
-  .paper {
-    padding: 110px var(--g) 110px;
+  .sheet {
+    padding: 120px var(--g);
   }
   .two {
     grid-template-columns: 1fr;
@@ -1504,6 +1498,12 @@ dialog button {
     display: none;
   }
 }
+/* a tablet has room beside the letters, not above the monument */
+@media (min-width: 600px) and (max-width: 820px) {
+  .pil h2 {
+    font-size: 13vw;
+  }
+}
 @media (max-width: 820px) and (max-height: 720px) {
   h1 {
     font-size: 15vw;
@@ -1547,9 +1547,6 @@ source {
 .nogl .post {
   display: block;
 }
-.nogl .night {
-  background: var(--ink);
-}
 .post {
   display: none;
   position: absolute;
@@ -1568,9 +1565,6 @@ source {
   }
 }
 @media (forced-colors: active) {
-  * {
-    mix-blend-mode: normal !important;
-  }
   .rail path,
   .dock svg {
     stroke: CanvasText;
@@ -1579,19 +1573,8 @@ source {
 
 /* without scripts every section shows its still and nothing pretends to be a control */
 @media (scripting: none) {
-  .chrome header {
-    position: absolute;
-  }
-  html:not(.nogl) main > section:not(.paper, .night) > .in {
-    --ink: #0c0e10;
-    --paper: #ece8e1;
-    mix-blend-mode: normal;
-  }
   .post {
     display: block;
-  }
-  .night {
-    background: var(--ink);
   }
   .stage,
   .chrome header button,
@@ -1602,5 +1585,24 @@ source {
   #start textarea,
   #start label {
     display: none;
+  }
+}
+
+/* short phones: the open question needs the room, so the heading steps aside instead of sliding under the logo */
+@media (max-width: 820px) and (max-height: 780px) {
+  #action h2 {
+    transition: opacity 0.3s;
+  }
+  #action:has(.ask .btn) h2 {
+    opacity: 0;
+  }
+}
+/* a phone held sideways: nothing floats over the text */
+@media (max-height: 480px) {
+  .rail {
+    display: none;
+  }
+  header {
+    background: var(--night);
   }
 }

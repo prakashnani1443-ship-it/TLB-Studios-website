@@ -22,9 +22,10 @@ function read() {
   if (!sections.length) return null; /* the visitor is on the way to another page */
   const vh = innerHeight;
   const box = sections.map((s) => s.getBoundingClientRect());
-  const paper = (i: number) => sections[i].classList.contains("paper");
+  /* a page fades in and out over its first and last 110 pixels */
+  const sheet = (i: number) => sections[i].classList.contains("sheet");
   const covered = (y: number) =>
-    sections.some((_, i) => paper(i) && box[i].top <= y && box[i].bottom >= y);
+    sections.some((_, i) => sheet(i) && box[i].top + 80 <= y && box[i].bottom - 80 >= y);
 
   let now = 0;
   box.forEach((b, i) => b.top <= vh * 0.5 && (now = i));

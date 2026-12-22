@@ -217,12 +217,11 @@ export function createLayouts(slices: number) {
     /* solid metal is live, glass is still being built */
     works: ({ j, k, v }) => {
       if (j < 5) return stack(j, v, 1.7, 0, 0, 0.15, 0.3);
-      const first = j < 9;
-      const n = first ? j - 5 : j - 9;
-      const on = k % 4 === 1;
-      const depth = first ? 1.35 : 1.5;
+      const n = Math.min(j - 5, 3);
+      const on = j < 9 && k % 4 === 1;
+      const depth = 1.35;
       return {
-        p: [first ? spread.works : spread.works * 2, levelY(n), lerp(-depth, depth, v) + 0.1],
+        p: [spread.works, levelY(n), lerp(-depth, depth, v) + 0.1],
         q: NO_TURN,
         s: 1,
         r: on ? 0.48 : 0,
