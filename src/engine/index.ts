@@ -1,18 +1,10 @@
-// The Architecture of Intelligence, in real time. Raw WebGL2, no libraries.
-// The scroll position alone decides the picture: down builds, up takes apart,
-// stopping holds. Cyan light is the machine at work, warm light is a person.
+// The tower, in real time. Raw WebGL2, no libraries. The scroll position alone
+// decides the picture: the camera walks once round one building while it opens,
+// works, stands beside the next one, and closes again. Cyan light is the machine
+// at work, warm light is a person.
 import { stage } from "@/lib/stage";
+import { CH, LEVELS, createLayouts, type Pose } from "./layouts";
 import {
-  LEVELS,
-  createLayouts,
-  joints,
-  levelY,
-  middle,
-  type LayoutName,
-  type Pose,
-} from "./layouts";
-import {
-  ARM,
   H,
   NO_TURN,
   PI,
@@ -21,7 +13,6 @@ import {
   lerp,
   lerp3,
   lerpQuat,
-  norm4,
   smooth,
   smoother,
   turnY,
@@ -29,17 +20,8 @@ import {
   type Quat,
   type V3,
 } from "./maths";
-import { createRenderer, type Shot } from "./renderer";
-import {
-  KEPT,
-  createScenes,
-  fitWords,
-  scatter,
-  type BuildWord,
-  type Scene,
-  type SceneId,
-} from "./scenes";
-import { drawWords, wordFont, type Words } from "./words";
+import { createRenderer, type Foot, type Shot } from "./renderer";
+import { createScenes, type Scene, type SceneId } from "./scenes";
 
 const PHONE = 820;
 
@@ -67,15 +49,12 @@ function between(
     h: lerp(A.h, B.h, v),
     a: lerp(A.a, B.a, v),
     b: lerp(A.b, B.b, v),
-    m: lerp(A.m ?? 0, B.m ?? 0, v),
     g: lerp(A.g ?? 0, B.g ?? 0, v),
-    sk: lerp(A.sk ?? 0, B.sk ?? 0, v),
   };
 }
 
 /** Scenes whose tower stays standing while the camera moves on. */
-const stands = (s: Scene) =>
-  !s.loose && (s.lay === "deep" || s.lay === "tower");
+const stands = (s: Scene) => s.lay === "deep" || s.lay === "tower" || s.lay === "open";
 
 type End = (why: "slow" | "lost") => void;
 
@@ -96,24 +75,24 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
 
   const touch = matchMedia("(hover: none)").matches;
   const slices = innerWidth <= PHONE ? 16 : 24;
-  const { blades, layouts, spread } = createLayouts(slices);
   const light = {
+    caps: Array<number>(5).fill(0),
     demo: Array<number>(LEVELS).fill(0),
-    start: Array<number>(LEVELS).fill(0),
+    words: Array<number>(LEVELS).fill(0),
   };
+  const { blades, layouts, joints, feet, spread } = createLayouts(slices, light.caps);
   const scenes = createScenes(light);
   const renderer = createRenderer(gl);
   host.append(canvas);
 
-  /* ---------- the page: scenes stand still in their sections, solid pages cover them ---------- */
-  const all = [...document.querySelectorAll<HTMLElement>("main > section")];
-  const sections = all.filter((s) => s.id in scenes);
-  const sheets = all.filter((s) => s.classList.contains("sheet"));
+  /* ---------- the page: scenes stand still in their sections ---------- */
+  const sections = [...document.querySelectorAll<HTMLElement>("main > section")].filter(
+    (s) => s.id in scenes,
+  );
   const insides = sections.map((s) => s.firstElementChild as HTMLElement);
   const order = sections.map((s) => scenes[s.id as SceneId]);
   const shown: string[] = [];
   let edges: [number, number][] = [];
-  let covers: [number, number][] = [];
 
   const measure = () => {
     const vh = innerHeight;
@@ -121,17 +100,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     insides.forEach(
       (n) => (n.style.top = `${Math.min(0, vh - n.offsetHeight)}px`),
     );
-    const span = (s: HTMLElement): [number, number] => {
+    edges = sections.map((s) => {
       const r = s.getBoundingClientRect();
       return [r.top + scrollY, r.bottom + scrollY - vh];
-    };
-    edges = sections.map(span);
-    /* a page fades in at its top and out at its foot: it hides the scene only in between */
-    covers = sheets.map((s) => {
-      const fade =
-        parseFloat(getComputedStyle(s).getPropertyValue("--fade")) || 0;
-      const [top, foot] = span(s);
-      return [top + fade, foot - fade];
     });
     stage.dirty = true;
   };
@@ -143,36 +114,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     insides[k].style.pointerEvents = opacity < 0.3 ? "none" : "";
   };
 
-  /* ---------- labels that live on the blades ---------- */
-  const labels = document.createElement("div");
-  labels.className = "tags";
-  host.append(labels);
-  const label = (text: string, scene: "think" | "build", at: number) => {
-    const node = document.createElement("span");
-    node.textContent = text;
-    node.className = scene;
-    labels.append(node);
-    return { node, scene, at, alpha: 0 };
-  };
-  const tags = [
-    label("A message at 11 pm", "think", 0),
-    label("Shade A2 or A3?", "think", 4),
-    label("Ends on Sunday", "think", 8),
-    label("Is 4 pm free?", "think", slices + 3),
-    label("Below safe stock", "think", slices + 7),
-    label("Who approves?", "think", slices + 11),
-    label("A request arrives", "build", 6),
-    label("It is understood", "build", 7),
-    label("Records are checked", "build", 8),
-    label("A draft is written", "build", 9),
-    label("Rules are checked", "build", 10),
-    label("A person approves", "build", 11),
-  ];
-
   /* ---------- size ---------- */
-  const family = getComputedStyle(document.body).fontFamily;
-  let words: Words | undefined;
-  let buildWord: BuildWord = { cap: 0, x: 0 };
   let upright = false;
   /* how much of the full resolution is drawn: a still picture gets all of it, a moving one what the machine can carry */
   const REST = 0;
@@ -181,9 +123,8 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
 
   function size() {
     upright = innerWidth < innerHeight * 0.9;
-    spread.pillars = upright ? 6.4 : 8.2;
     spread.works = upright ? 6.4 : 8.6;
-    scenes.works.target[0] = spread.works / 2;
+    scenes.work.target[0] = spread.works / 2;
     const { clientWidth: w, clientHeight: h } = canvas;
     const density = Math.min(
       devicePixelRatio || 1,
@@ -191,9 +132,6 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       Math.max(0.8, Math.sqrt(4.2e6 / (w * h))),
     );
     renderer.resize(w * density, h * density, share);
-    if (!words) return;
-    buildWord = fitWords(scenes, words, renderer.aspect, upright);
-    scatter(blades, scenes.learn.dist);
     stage.dirty = true;
   }
 
@@ -276,8 +214,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     mouse.atX += ((still ? 0 : mouse.x) - mouse.atX) * ease * 0.5;
     mouse.atY += ((still ? 0 : mouse.y) - mouse.atY) * ease * 0.5;
 
-    /* which two scenes, and how far between them. Under a paper page the scene
-       changes unseen, and nothing is drawn. */
+    /* which two scenes, and how far between them */
     let i = 0;
     while (i < order.length - 1 && y > edges[i + 1][0]) i++;
     let j = i;
@@ -287,10 +224,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     );
     if (y > edges[i][1] && i < order.length - 1) {
       u = clamp((y - edges[i][1]) / (edges[i + 1][0] - edges[i][1]));
-      const hidden = covers.some(
-        (c) => c[0] > edges[i][0] && c[1] < edges[i + 1][0],
-      );
-      if (still || hidden) u = u < 0.5 ? 0 : 1;
+      if (still) u = u < 0.5 ? 0 : 1;
       progress = 1;
       if (u === 1) {
         i = j = i + 1;
@@ -302,56 +236,44 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     const b = order[j];
     const e = u * u * (3 - 2 * u);
 
-    /* light climbs level by level: the demonstration in pairs, the enquiry word by word */
+    /* light follows the capability being read, the step of the demonstration, the words of the enquiry */
     const { demo } = stage;
+    const toward = (list: number[], k: number, want: number, speed: number) => {
+      list[k] += (want - list[k]) * (still ? 1 : 1 - Math.exp(-dt * speed));
+    };
+    light.caps.forEach((_, k) => toward(light.caps, k, k === stage.cap ? 1 : 0, 5));
     for (let k = 0; k < LEVELS; k++) {
       const step = k >> 1;
-      const waiting = -1.7 - 0.35 * Math.sin(time * 2.4);
+      const waiting = -1.5 - 0.35 * Math.sin(time * 2.4);
       const want = demo.done
-        ? 1.35
+        ? 1
         : step < demo.step
-          ? 0.95
+          ? 0.6
           : step === demo.step
             ? step === 5
               ? waiting
-              : 1.9
+              : 1.4
             : 0.03;
-      const word = stage.words > k ? -1.15 : 0.05;
-      light.demo[k] +=
-        (want - light.demo[k]) * (still ? 1 : 1 - Math.exp(-dt * 4));
-      light.start[k] +=
-        (word - light.start[k]) * (still ? 1 : 1 - Math.exp(-dt * 3));
+      toward(light.demo, k, want, 4);
+      toward(light.words, k, stage.words > k ? -1.15 : 0.05, 3);
     }
 
     /* words leave before the building moves */
     order.forEach((_, k) => {
       if (k === i) return show(k, resting ? 1 : 1 - smooth(0.06, 0.4, u));
       if (k === j) return show(k, smooth(0.62, 0.94, u));
-      const low = Math.min(edges[k][0], edges[i][0]);
-      const high = Math.max(edges[k][0], edges[i][0]);
-      const paperBetween = covers.some((c) => c[0] > low && c[0] < high);
-      show(k, resting && Math.abs(k - i) === 1 && paperBetween ? 1 : 0);
+      show(k, 0);
     });
-    if (
-      covers.some((c) =>
-        [scrollY, y].every((v) => v >= c[0] - 1 && v <= c[1] + 1),
-      )
-    ) {
-      counted = 0;
-      return;
-    }
 
     adapt(now, still || now - scrolledAt > 160 ? REST : MOVE);
 
     /* ---------- camera ---------- */
     const camera = (s: Scene, p: number) => {
-      const entering = s.id === "learn" ? (1 - smooth(0, 0.42, p)) * -30 : 0;
       const pick = <T>(phone: T | undefined, wide: T) =>
         upright ? (phone ?? wide) : wide;
       return {
-        yaw: pick(s.yawM, s.yaw) + entering + s.creep[0] * (p - 0.5),
-        pitch:
-          pick(s.pitchM, s.pitch) + s.creep[1] * (p - 0.5) + entering * -0.16,
+        yaw: pick(s.yawM, s.yaw) + s.creep[0] * (p - 0.5),
+        pitch: pick(s.pitchM, s.pitch) + s.creep[1] * (p - 0.5),
         dist: pick(s.distM, s.dist) + s.creep[2] * (p - 0.5),
         target: pick(s.targetM, s.target),
         shift: pick(s.shiftM, s.shift),
@@ -362,64 +284,41 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     const from = camera(a, progress);
     const to = camera(b, resting ? progress : 0);
     /* the hand of the visitor, and a slow breath when there is no hand */
-    const hand =
-      ({ learn: 11, think: 7, people: 2.5 } as Record<string, number>)[
-        near.id
-      ] ?? 5;
-    const breath =
-      near.id === "learn"
-        ? touch && !still
-          ? Math.pow(Math.sin(time * 0.42), 5) * 1.5
-          : 0
-        : Math.sin(time * 0.45) * (still ? 0 : touch ? 1 : 0.25);
-    const hold =
-      (a.id === "learn" ? smooth(0.4, 0.5, progress) : 1) * (1 - e) + e;
+    const HAND = 4;
+    const breath = Math.sin(time * 0.4) * (still ? 0 : touch ? 0.8 : 0.25);
     const yaw =
-      lerp(from.yaw, to.yaw, e) + mouse.atX * hand + breath * hand * 0.5 * hold;
-    const pitch = lerp(from.pitch, to.pitch, e) + mouse.atY * hand * 0.3;
+      lerp(from.yaw, to.yaw, e) + (mouse.atX + breath * 0.5) * HAND;
+    const pitch = lerp(from.pitch, to.pitch, e) + mouse.atY * HAND * 0.3;
     const dist = Math.exp(lerp(Math.log(from.dist), Math.log(to.dist), e));
     const target = lerp3(from.target, to.target, e);
     const tan = Math.tan((lerp(from.fov, to.fov, e) / 2) * RAD);
-    const floor = lerp(a.floor, b.floor, e);
     const eye: V3 = [
       target[0] + dist * Math.sin(yaw * RAD) * Math.cos(pitch * RAD),
-      Math.max(floor + 0.35, target[1] + dist * Math.sin(pitch * RAD)),
+      Math.max(0.35, target[1] + dist * Math.sin(pitch * RAD)),
       target[2] + dist * Math.cos(yaw * RAD) * Math.cos(pitch * RAD),
     ];
 
     /* ---------- blades ---------- */
     renderer.begin();
-    const pose = (s: Scene, q: (typeof blades)[number]) =>
-      (s.loose && q[s.loose]) || layouts[s.lay](q, time);
     const stay = resting || (stands(a) && stands(b));
     const leaving = stay ? 1 : 1 - smooth(0, 0.16, u);
     const arriving = stay ? 1 : smooth(0.84, 1, u);
     const seams = Array.from({ length: LEVELS }, (_, k) => {
       if (k > LEVELS - 2) return 0;
-      const next = b.seam(k, resting ? progress : 0);
+      const next = b.seam(k);
       return stay
-        ? lerp(a.seam(k, progress), next, e)
-        : a.seam(k, progress) * leaving + next * arriving;
+        ? lerp(a.seam(k), next, e)
+        : a.seam(k) * leaving + next * arriving;
     });
     const door = resting
       ? a.door
       : a.door * (1 - smooth(0, 0.1, u)) + b.door * smooth(0.7, 1, u);
-    const dress = near.loose
-      ? near.loose === "found"
-        ? 1
-        : 0
-      : joints[near.lay]
-        ? 1
-        : near.lay === "wall"
-          ? 0.6
-          : 0;
-
     const poses = blades.map((q) => {
-      const A = pose(a, q);
+      const A = layouts[a.lay](q);
       if (resting) return A;
       return between(
         A,
-        pose(b, q),
+        layouts[b.lay](q),
         u,
         (q.j / LEVELS) * 0.62 + q.v * 0.38,
         stay,
@@ -434,47 +333,37 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]) -
         A.h * A.s -
         B.h * B.s;
-      close[k] = (A.sk ?? 0) > 0.5 ? 0 : clamp(1 - gap / 0.4);
+      close[k] = clamp(1 - gap / 0.4);
     }
+    /* and how closely each level sits on the next: the joint between them is dark unless it is lit */
+    const tight = (k: number) => {
+      const A = poses[k];
+      const B = poses[k + slices];
+      if (!A || !B) return 0;
+      const gap = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]) - CH;
+      return clamp(1 - Math.abs(gap) / 0.9);
+    };
     /* front blades first, so what they hide is never shaded */
     for (let n = 0; n < poses.length; n++) {
-      const k = near.lay === "nave" ? n : poses.length - 1 - n;
+      const k = poses.length - 1 - n;
       const l = poses[k];
       const q = blades[k];
       if (l.r < 0.02 || l.s < 0.02 || l.b - l.a < 0.004) continue;
-      let low = 0;
-      let high = 0;
-      if (near.lay === "nave" && q.k % 6 === 3)
-        low =
-          (0.25 +
-            1.5 * Math.pow(0.5 + 0.5 * Math.cos(q.w * 38 - time * 0.8), 6)) *
-          leaving;
-      if (dress) {
-        low = q.j === 0 ? door * -1.1 : seams[q.j - 1] * dress;
-        high = seams[q.j] * dress;
-        const loosePart = near.loose === "found" && (q.j > 1 || q.k >= KEPT);
-        if (loosePart || (near.lay === "works" && q.j > 4)) low = high = 0;
-      }
-      if (near.lay === "iris" || (near.lay === "three" && q.j % 3 === 0)) {
-        const turn =
-          (near.lay === "iris" ? q.w : (((q.j / 3) | 0) + q.v) / 4) * 6.283;
-        high =
-          2.2 *
-          Math.pow(Math.max(0, Math.cos(turn * 2 - time * 0.5)), 10) *
-          leaving;
-      }
+      const lit = near.lay !== "works" || q.j < 5;
+      const low = !lit ? 0 : q.j ? seams[q.j - 1] : door * -1.1;
+      const high = lit ? seams[q.j] : 0;
       const g = l.g ?? 0;
       renderer.blades.add(
         // prettier-ignore
         [
-          l.p[0], l.p[1], l.p[2], q.r,
+          l.p[0], l.p[1], l.p[2], (k * 0.618) % 1,
           l.q[0], l.q[1], l.q[2], l.q[3],
           l.r, l.h, l.a, l.b,
-          l.s, l.m ?? 0,
+          l.s, tight(k),
           k < poses.length - 1 ? poses[k + 1].r * close[k] : 0,
           k ? poses[k - 1].r * close[k - 1] : 0,
-          low, high, g, 0,
-          l.sk ?? 0, 0, 0, 0,
+          low, high, g, tight(k - slices),
+          0, 0, 0, 0,
         ],
         g > 0.02,
       );
@@ -506,14 +395,16 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         // prettier-ignore
         [p[0], p[1], p[2], seed, q[0], q[1], q[2], q[3], z[0], z[1], z[2], 0, ...on, flow, power, 0, kind, 0, 0, 0, 0],
       );
-    const quiet = resting && near.id !== "build" && near.id !== "action";
-    const bars = (s: Scene, strength: number, p: number) => {
-      const at = joints[s.lay as LayoutName];
-      if (strength < 0.01 || s.loose || !at) return;
+    const quiet = resting && near.id !== "demo";
+    const bars = (s: Scene, strength: number, next = s) => {
+      const at = joints[s.lay];
+      if (strength < 0.01) return;
       for (let k = 0; k < LEVELS - 1; k++) {
-        const power = (stay ? seams[k] : s.seam(k, p)) * strength;
-        const z = at(k);
-        if (Math.abs(power) < 0.015 || !z) continue;
+        const power = (stay ? seams[k] : s.seam(k)) * strength;
+        const here = at(k);
+        const there = joints[next.lay](k);
+        if (Math.abs(power) < 0.015 || !here || !there) continue;
+        const z = here.map((v, n) => lerp(v, there[n], e));
         for (const side of [1, -1]) {
           const turn = side > 0 ? -PI / 4 : (-3 * PI) / 4;
           const cx = H * side * 1.15;
@@ -531,23 +422,13 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         }
       }
     };
-    bars(a, stay ? 1 : leaving, progress);
-    if (!stay) bars(b, arriving, 0);
+    bars(a, stay ? 1 : leaving, stay ? b : a);
+    if (!stay) bars(b, arriving);
     if (door > 0.02)
       block({
         p: [0, 0.7, -0.9],
         size: [1.5, 0.72, 0.03],
         power: door * 1.5,
-        kind: 2,
-      });
-    const end =
-      a.end * (resting ? 1 : leaving) + (resting ? 0 : b.end * arriving);
-    if (end > 0.02)
-      block({
-        p: [0, 3, -54],
-        size: [9, 8, 0.05],
-        on: [0, 0, 0, 12],
-        power: end * 2.4,
         kind: 2,
       });
     const visitors: [Scene, number][] = resting
@@ -560,131 +441,43 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       if (w <= 0.02) continue;
       for (const [x, z, tall] of s.people)
         block({
-          p: [x, tall / 2 + s.floor, z],
+          p: [x, tall / 2, z],
           q: turnY(yaw * RAD),
           size: [tall * 0.22, tall / 2, 0.01],
-          flow: s.door || s.end ? 1 : 0.5,
+          flow: s.door ? 1 : 0.5,
           power: w * 1.01,
           kind: 3,
         });
     }
-    /* threads: which loose blades belong together */
-    const thread =
-      a.id === "think" && b.id === "learn"
-        ? smooth(0.1, 0.8, u)
-        : a.id === "learn"
-          ? 1 - smooth(0.4, 0.56, progress)
-          : a.id === "think"
-            ? smooth(0.6, 1, progress) * 0.35
-            : 0;
-    if (thread > 0.02) {
-      const parts = poses.filter(
-        (_, k) => blades[k].j < 2 && blades[k].k < KEPT,
-      );
-      for (
-        let k = 0;
-        k < parts.length - 1 && k / parts.length <= thread * 1.4;
-        k++
-      ) {
-        const A = middle(parts[k], ARM);
-        const B = middle(parts[k + 1], ARM);
-        const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
-        const long = Math.hypot(d[0], d[1], d[2]) || 1;
-        block({
-          p: lerp3(A, B, 0.5),
-          q: norm4([0, -d[2] / long, d[1] / long, 1.0001 + d[0] / long]),
-          size: [long / 2, 0.0085, 0.0085],
-          seed: (k * 0.618) % 1,
-          flow: 1,
-          power: 0.34 * Math.min(1, thread * 1.5),
-          kind: 1,
-        });
-      }
-    }
+    /* where each building meets the floor */
+    const foot = (s: Scene, w: number): Foot[] => [
+      [...feet[s.lay], w],
+      ...(s.lay === "works" ? [[spread.works, 0.1, 1.35, w * 0.5] as Foot] : []),
+    ];
+    const ground: Foot[] = resting ? foot(a, 1) : [...foot(a, 1 - e), ...foot(b, e)];
 
     /* ---------- draw ---------- */
-    const presence = (id: SceneId) =>
-      a.id === id
-        ? resting
-          ? 1
-          : 1 - smooth(0.05, 0.5, u)
-        : b.id === id
-          ? smooth(0.45, 0.95, u)
-          : 0;
-    const wall = presence("build");
     const shot: Shot = {
       eye,
       target,
       dist,
       tan,
-      floor,
+      ground,
       time,
       shift: [
         lerp(from.shift[0], to.shift[0], e),
         lerp(from.shift[1], to.shift[1], e),
       ],
-      day: lerp(a.day, b.day, smooth(0.25, 0.75, u)),
       fog: lerp(a.fog, b.fog, e),
       glow: [
         lerp(a.glow[0], b.glow[0], e) * (upright ? 0 : 1),
         lerp(a.glow[1], b.glow[1], e) + (upright ? 0.25 : 0),
       ],
       grain: still ? 0 : (now * 0.06) % 64,
-      flat: (["think", "learn"] as const)
-        .map((id) => ({
-          word: words![id],
-          rect: scenes[id].rect,
-          alpha: presence(id),
-        }))
-        .filter((f) => f.alpha > 0.01),
-      wall:
-        wall > 0.01
-          ? { word: words!.build, ...buildWord, alpha: wall }
-          : undefined,
     };
     const view = renderer.matrixOf(shot);
     renderer.render(shot, view, mode);
 
-    /* ---------- labels ---------- */
-    const vw = innerWidth;
-    const vh = canvas.clientHeight;
-    const scattered =
-      a.id === "think"
-        ? resting
-          ? smooth(0.02, 0.2, progress)
-          : 1 - smooth(0.05, 0.3, u)
-        : b.id === "think"
-          ? smooth(0.8, 1, u)
-          : 0;
-    const built =
-      a.id === "build" ? (resting ? 1 : 1 - smooth(0.02, 0.3, u)) : 0;
-    tags.forEach((g, k) => {
-      let alpha = scattered;
-      if (g.scene === "build") {
-        const turn = (g.at - 6) / 9;
-        alpha = built * smooth(turn, turn + 0.12, progress);
-      } else if (upright && k % 2) alpha = 0;
-      if (alpha >= 0.01) {
-        const p: V3 =
-          g.scene === "think"
-            ? middle(poses[g.at], ARM)
-            : [2.35, levelY(g.at) - 1.1, 1.6];
-        const [cx, cy, cw] = [0, 1, 3].map(
-          (r) =>
-            view[r] * p[0] +
-            view[r + 4] * p[1] +
-            view[r + 8] * p[2] +
-            view[r + 12],
-        );
-        const X = ((cx / cw) * 0.5 + 0.5) * vw;
-        const Y = (0.5 - (cy / cw) * 0.5) * vh;
-        if (cw < 0.5 || X < 0 || X > vw - (upright ? 150 : 330) || Y < 80)
-          alpha = 0;
-        else
-          g.node.style.transform = `translate(${X.toFixed(1)}px,${(Y - 12).toFixed(1)}px)`;
-      } else alpha = 0;
-      if (alpha !== g.alpha) g.node.style.opacity = String((g.alpha = alpha));
-    });
   }
 
   /* ---------- listen ---------- */
@@ -702,9 +495,8 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   listen(window, "resize", () => {
     clearTimeout(settle);
     settle = setTimeout(() => {
-      if (stopped || !words) return;
+      if (stopped) return;
       measure();
-      words = drawWords(gl, family, innerWidth < innerHeight * 0.9, words);
       size();
     }, 120);
   });
@@ -727,9 +519,8 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   );
   const watcher = new ResizeObserver(measure);
 
-  Promise.all([renderer.ready(), wordFont(family)]).finally(() => {
+  renderer.ready().then(() => {
     if (stopped) return;
-    words = drawWords(gl, family, innerWidth < innerHeight * 0.9);
     size();
     measure();
     watcher.observe(document.body);
@@ -747,7 +538,6 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     insides.forEach(
       (n) => (n.style.opacity = n.style.pointerEvents = n.style.top = ""),
     );
-    labels.remove();
     canvas.remove();
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   };

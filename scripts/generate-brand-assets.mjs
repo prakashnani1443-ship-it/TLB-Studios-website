@@ -44,7 +44,7 @@ async function font(weight) {
 }
 
 /* The first scene of the site, with its headline. */
-const scene = await readFile(path.join(PUBLIC, "images/stills/d-arrival.jpg"));
+const scene = await readFile(path.join(PUBLIC, "images/stills/d-top.jpg"));
 const text = (left, top, fontSize, fontWeight, words, style) =>
   h("div", { position: "absolute", left, top, fontSize, fontWeight, ...style }, words);
 const og = h(

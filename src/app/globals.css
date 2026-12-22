@@ -21,7 +21,6 @@
   --g: clamp(20px, 3.4vw, 56px);
   --gap: clamp(20px, 3vw, 52px);
   --cols: 1.62fr 1fr;
-  --fade: 110px;
   /* movement */
   --fast: 0.2s;
   --slow: 0.5s;
@@ -148,10 +147,6 @@ header::before {
   z-index: -1;
   background: linear-gradient(#06111bd9, #06111b99 45%, #06111b00);
 }
-/* over a page of text nothing may show through the menu */
-.chrome.onp header::before {
-  background: linear-gradient(var(--page) 72%, #0a1e2d00);
-}
 .rail {
   position: fixed;
   right: calc(var(--g) - 8px);
@@ -159,21 +154,16 @@ header::before {
   translate: 0 -50%;
   z-index: 9;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   list-style: none;
   padding: 0;
-  transition: opacity var(--slow) var(--ease);
-}
-.chrome.onm .rail {
-  opacity: 0;
-  visibility: hidden;
 }
 .rail a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  height: 25px;
+  height: 34px;
   text-decoration: none;
   font-size: 16px;
   font-weight: 550;
@@ -242,13 +232,10 @@ h2 span {
 .stp span:nth-child(2) {
   margin-left: 1.06em;
 }
-.stp span:nth-child(3) {
-  margin-left: 0.53em;
-}
 h1 {
   font-size: clamp(58px, 9.7vw, 190px);
 }
-#works h2 {
+h2 {
   font-size: clamp(46px, 6.6vw, 124px);
 }
 h2 {
@@ -308,40 +295,24 @@ h3 {
   max-width: 56ch;
 }
 
-#arrival {
-  height: 165vh;
+/* each section is as tall as the journey the camera makes in it */
+#top {
+  height: 150vh;
 }
-#think {
-  height: 200vh;
+#capabilities {
+  height: 320vh;
 }
-#learn {
-  height: 270vh;
-}
-#build {
-  height: 220vh;
-}
-#pillars {
+#demo {
   height: 190vh;
 }
-#action {
-  height: 210vh;
-}
-#works {
-  height: 190vh;
-}
-.pil {
+#work,
+#about {
   height: 170vh;
 }
-#lab {
-  height: 160vh;
+#contact {
+  height: 120vh;
 }
-#people {
-  height: 160vh;
-}
-#start {
-  height: 130vh;
-}
-#arrival .foot {
+#top .foot {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 20px 4vw;
@@ -349,164 +320,131 @@ h3 {
   width: 100%;
   margin-top: 3.4vh;
 }
-#arrival .row {
+#top .row {
   margin: 0;
 }
-.tags {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-.tags span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: nowrap;
-  font-size: 17px;
-  font-weight: 550;
-  opacity: 0;
-  padding-left: 30px;
-}
-.tags span::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 22px;
-  border-top: 1px solid currentColor;
-}
-.tags .think {
-  background: #06111bd9;
-  padding: 5px 12px 5px 30px;
-  translate: 0 -5px;
-}
 
-/* three pillars */
-#pillars .in {
-  padding-right: var(--g);
-  justify-content: space-between;
-  padding-top: 100px;
-}
-#pillars .three {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  list-style: none;
-  padding: 0;
-}
-#pillars li {
-  padding: 0 2vw 0 0;
-}
-#pillars li a {
-  text-decoration: none;
-  display: block;
-  border-top: 1px solid var(--edge);
-  padding-top: 14px;
-  transition: border-color var(--fast) var(--ease);
-}
-#pillars li a:hover {
-  border-color: var(--cyan);
-}
-#pillars li b {
-  display: block;
-  font-size: clamp(34px, 4.1vw, 78px);
-  font-weight: 200;
-  letter-spacing: -0.03em;
-  line-height: 0.94;
-  min-height: 1.9em;
-}
-#pillars li span {
-  display: block;
-  max-width: 30ch;
-  margin-top: 10px;
-}
-#pillars .lead {
-  max-width: 24ch;
-}
-.pil h2 {
-  margin-bottom: 0.24em;
+/* what we build: the one being read is lit */
+#capabilities h2,
+#work h2 {
+  font-size: clamp(44px, 6vw, 112px);
 }
 .caps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 27ch));
-  gap: 14px 3vw;
-  margin-top: 26px;
-}
-.caps h3 {
-  font-size: clamp(19px, 1.5vw, 25px);
-  line-height: 1.15;
-  margin-bottom: 5px;
-}
-
-/* pages of text: the scene sinks into them and rises out of them again */
-.sheet {
-  background: linear-gradient(
-    #0a1e2d00,
-    var(--page) var(--fade),
-    var(--page) calc(100% - var(--fade)),
-    #0a1e2d00
-  );
-  z-index: 2;
-  padding: clamp(130px, 13vw, 220px) var(--g) clamp(130px, 13vw, 220px);
-}
-.two {
-  display: grid;
-  grid-template-columns: var(--cols);
-  gap: 24px var(--gap);
-  align-items: end;
-}
-.asks {
   list-style: none;
   padding: 0;
-  margin-top: clamp(48px, 6vw, 110px);
+  margin-top: clamp(20px, 4vh, 44px);
+  width: min(820px, 57vw);
 }
-.asks li {
+.caps li {
   display: grid;
-  grid-template-columns: var(--cols);
-  gap: 10px var(--gap);
-  align-items: end;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 4px 28px;
+  align-items: baseline;
   border-top: 1px solid var(--line);
-  padding: clamp(20px, 2.3vw, 40px) 0 clamp(26px, 3vw, 52px);
+  padding: clamp(12px, 1.9vh, 20px) 0;
+  color: var(--soft);
+  transition:
+    color var(--slow) var(--ease),
+    border-color var(--slow) var(--ease);
 }
-.asks q {
-  font-family: var(--font-italic), Optima, serif;
-  font-style: italic;
-  font-weight: 230;
-  font-size: clamp(32px, 4.5vw, 84px);
-  line-height: 0.98;
-  letter-spacing: -0.022em;
-  quotes: "“" "”";
-  text-indent: -0.36em;
-  padding-left: 0.36em;
-  text-wrap: balance;
-}
-.asks li:nth-child(even) q {
-  margin-left: calc(1.06 * 4.5vw);
-}
-.asks h3 {
-  font-size: clamp(21px, 1.75vw, 30px);
+.caps h3 {
+  font-size: clamp(22px, 1.95vw, 34px);
+  font-weight: 330;
   line-height: 1.1;
-  margin-bottom: 8px;
+  letter-spacing: -0.012em;
 }
-.asks p {
+.caps .on {
+  color: var(--white);
+  border-color: var(--cyan);
+}
+
+/* selected work: one card under each building */
+#work .in {
+  padding-right: var(--g);
+  display: grid;
+  grid-template-columns: 0.94fr 2.1fr;
+  gap: var(--gap);
+  align-content: end;
+  align-items: end;
+}
+#work .head p {
+  margin-top: 16px;
+  max-width: 22ch;
+}
+.cards {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gap);
+}
+.cards li {
+  position: relative;
+  background: var(--page);
+  border-top: 1px solid var(--edge);
+  padding: 20px 24px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: border-color var(--fast) var(--ease);
+}
+.cards li:hover {
+  border-color: var(--cyan);
+}
+.cards .status {
+  font-size: 17px;
+  margin: 0;
+}
+.cards .status svg {
+  width: 26px;
+}
+.cards h3 {
+  font-size: clamp(34px, 3vw, 54px);
+  font-weight: 230;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 6px 0 8px;
+}
+.cards .line {
+  margin-top: auto;
+}
+/* the whole card opens the case study */
+.cards .line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* about */
+#about h2 {
+  font-size: clamp(44px, 5.7vw, 108px);
+}
+#about .lead {
+  margin-top: 26px;
   max-width: 40ch;
 }
-.asks small {
-  font-size: 16px;
-  color: var(--soft);
-  display: block;
-  margin-top: 8px;
+.method {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 23ch));
+  gap: 14px 3vw;
+  margin-top: 30px;
+}
+.method dt {
+  font-weight: 700;
+}
+.method dd {
+  margin: 0;
 }
 
 /* demonstration */
-#action .in {
-  justify-content: space-between;
+#demo .in {
   padding-top: 88px;
   padding-right: var(--g);
 }
-#action h2 {
+#demo h2 {
   font-size: clamp(38px, 5vw, 92px);
+  margin-bottom: 26px;
 }
 .sim {
   display: flex;
@@ -669,21 +607,7 @@ h3 {
   line-height: 1.3;
 }
 
-/* projects */
-.prj + .prj {
-  margin-top: clamp(90px, 10vw, 180px);
-  border-top: 1px solid var(--edge);
-  padding-top: 18px;
-}
-.prj .two {
-  margin-bottom: clamp(26px, 3vw, 48px);
-}
-.prj h3 {
-  font-weight: 205;
-  font-size: clamp(46px, 7vw, 130px);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-}
+/* project pages */
 .status {
   display: flex;
   gap: 12px;
@@ -935,13 +859,10 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 0;
   rotate: 45deg;
 }
-#people h2 {
-  font-size: clamp(46px, 7.2vw, 134px);
-}
-#start .in {
+#contact .in {
   padding-bottom: 26px;
 }
-#start form {
+#contact form {
   width: min(560px, 100%);
   margin-top: 22px;
 }
@@ -1003,7 +924,7 @@ dialog button {
 }
 .dir {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   justify-content: center;
   margin: auto 0;
 }
@@ -1036,24 +957,12 @@ dialog button {
   display: none;
 }
 
-#works .lead {
-  margin-top: 22px;
-  max-width: 38ch;
-}
-#people .lead {
-  margin-top: 24px;
-  max-width: 40ch;
-}
 .panel .note {
   margin: 10px 0 4px;
 }
-#start .row {
+#contact .row {
   margin-top: 0;
 }
-.prj > .line {
-  margin-top: 26px;
-}
-
 /* project pages: one building to a page */
 .page {
   background: linear-gradient(var(--night), var(--page) 420px);
@@ -1076,7 +985,10 @@ dialog button {
   margin: clamp(20px, 3vw, 48px) 0 clamp(22px, 2.6vw, 44px);
   text-wrap: balance;
 }
-.page .two {
+.two {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 24px var(--gap);
   align-items: start;
 }
 .page .lead {
@@ -1124,10 +1036,10 @@ dialog button {
 }
 
 @media (max-height: 820px) and (min-width: 821px) {
-  #action h2 {
-    font-size: 38px;
+  #demo h2 {
+    font-size: 56px;
   }
-  #action h2 span {
+  #demo h2 span {
     display: inline;
     margin: 0;
   }
@@ -1141,7 +1053,7 @@ dialog button {
   .doc textarea {
     height: 92px;
   }
-  #action .in {
+  #demo .in {
     padding-top: 74px;
     padding-bottom: 14px;
   }
@@ -1198,21 +1110,20 @@ dialog button {
   .dock a {
     text-decoration: underline;
   }
-  .chrome.onb .dock {
-    background: var(--page);
-    border-top: 1px solid var(--line);
-  }
   .in {
     padding: 70px var(--g) 84px;
+  }
+  /* the tower stands behind the words here, so the air in front of it thickens */
+  #capabilities .in {
+    background: linear-gradient(#06111b00 24%, #06111be0 40%);
+  }
+  #contact .in {
+    background: linear-gradient(#06111b00 30%, #06111bcc 52%);
   }
   .stp span:nth-child(2) {
     margin-left: 0.5em;
   }
-  .stp span:nth-child(3) {
-    margin-left: 0.25em;
-  }
-  h2,
-  .prj h3 {
+  h2 {
     font-weight: 235;
   }
   h1 {
@@ -1226,98 +1137,102 @@ dialog button {
   .lead {
     font-size: 21px;
   }
-  #arrival .foot {
+  #top .foot {
     grid-template-columns: 1fr;
     gap: 0;
     margin-top: 18px;
   }
-  #arrival .row {
+  #top .row {
     margin-top: 16px;
   }
-  .tags span {
-    font-size: 15px;
-    padding-left: 18px;
+  #capabilities h2,
+  #work h2 {
+    font-size: 12.4vw;
   }
-  .tags span::before {
-    width: 12px;
+  #about h2 {
+    font-size: 9.6vw;
+    line-height: 0.95;
   }
-  #pillars .in {
-    justify-content: flex-end;
+  #contact h2 {
+    font-size: 14vw;
   }
-  #pillars .lead {
-    order: 2;
-    margin-top: 16px;
-    max-width: none;
-    font-size: 19px;
-  }
-  #pillars .three {
-    grid-template-columns: 1fr;
-  }
-  #pillars li {
-    padding: 0;
-  }
-  #pillars li a {
-    padding: 9px 0 11px;
-  }
-  #pillars li b {
-    font-size: 11.4vw;
-    line-height: 1.12;
-    min-height: 0;
-    white-space: nowrap;
-  }
-  #pillars li br {
-    display: none;
-  }
-  #pillars li span {
-    display: none;
-  }
-  .pil .in {
+  #work .in {
+    display: flex;
     justify-content: space-between;
+    align-items: stretch;
   }
-  .pil .lead {
-    font-size: 20px;
-    margin-bottom: 10px;
+  #work .head p {
+    margin-top: 8px;
+    max-width: none;
   }
   .caps {
-    grid-template-columns: 1fr 1fr;
-    gap: 14px 18px;
-    margin-top: 0;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .caps li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 9px 0 10px;
+  }
+  .caps h3 {
+    font-size: 20px;
+    font-weight: 600;
   }
   .caps p {
     font-size: 16px;
+    line-height: 1.3;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .cards li {
+    padding: 12px 16px 6px;
+  }
+  .cards h3 {
+    font-size: 27px;
+    margin: 2px 0 4px;
+  }
+  .cards p {
+    font-size: 16px;
     line-height: 1.32;
   }
-  .caps h3 {
-    font-size: 19px;
+  .cards .status {
+    font-size: 15px;
   }
-  .sheet {
-    padding: 120px var(--g);
+  .cards .line {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  #about .lead {
+    font-size: 19px;
+    margin-top: 16px;
+  }
+  .method {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .method div {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    font-size: 16px;
+    line-height: 1.32;
   }
   .two {
     grid-template-columns: 1fr;
   }
-  .asks li {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 20px 0 34px;
-  }
-  .asks li:nth-child(even) q {
-    margin-left: 0;
-  }
-  .asks q {
-    font-size: 11.6vw;
-  }
-  #action .in {
+  #demo .in {
     padding: 64px var(--g) 70px;
     justify-content: flex-end;
   }
-  #action h2 {
+  #demo h2 {
     font-size: 9.6vw;
     line-height: 1;
     margin-bottom: auto;
     max-width: 8.4ch;
   }
-  #action h2 span {
+  #demo h2 span {
     display: inline;
     margin: 0;
   }
@@ -1376,7 +1291,10 @@ dialog button {
   .phone-only {
     display: inline;
   }
-  .page header .hd {
+  .page header .hd,
+  .lab header .hd,
+  .lab header button {
+    white-space: nowrap;
     display: inline-flex;
   }
   .page main {
@@ -1437,9 +1355,6 @@ dialog button {
   .spread.one figure {
     flex-basis: 100%;
   }
-  .prj h3 {
-    font-size: 15.4vw;
-  }
   .facts {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -1468,16 +1383,10 @@ dialog button {
   .sec {
     min-height: 370px;
   }
-  #people h2 {
-    font-size: 14.2vw;
-  }
-  #people .lead {
-    font-size: 19px;
-  }
-  #start .in {
+  #contact .in {
     padding-bottom: 70px;
   }
-  #start form {
+  #contact form {
     margin-top: 14px;
   }
   footer {
@@ -1498,12 +1407,6 @@ dialog button {
     display: none;
   }
 }
-/* a tablet has room beside the letters, not above the monument */
-@media (min-width: 600px) and (max-width: 820px) {
-  .pil h2 {
-    font-size: 13vw;
-  }
-}
 @media (max-width: 820px) and (max-height: 720px) {
   h1 {
     font-size: 15vw;
@@ -1514,11 +1417,19 @@ dialog button {
   .lead {
     font-size: 18px;
   }
-  #action h2 {
+  #demo h2 {
     font-size: 9vw;
     max-width: none;
   }
-  #action:has(.doc.show) h2 {
+  /* the cards need the room more than the note does */
+  #work .head p {
+    display: none;
+  }
+  .cards p,
+  .method div {
+    font-size: 15px;
+  }
+  #demo:has(.doc.show) h2 {
     height: 0;
     margin: 0;
     overflow: hidden;
@@ -1526,17 +1437,8 @@ dialog button {
   .doc textarea {
     height: 84px;
   }
-  .caps p {
-    font-size: 15px;
-  }
-  #people .lead {
-    font-size: 17px;
-  }
 }
 
-.nogl .tags {
-  display: none;
-}
 /* the still takes no place in the layout, shown or not */
 picture {
   display: contents;
@@ -1582,18 +1484,18 @@ source {
   .rail,
   .desk,
   .panel,
-  #start textarea,
-  #start label {
+  #contact textarea,
+  #contact label {
     display: none;
   }
 }
 
 /* short phones: the open question needs the room, so the heading steps aside instead of sliding under the logo */
 @media (max-width: 820px) and (max-height: 780px) {
-  #action h2 {
+  #demo h2 {
     transition: opacity 0.3s;
   }
-  #action:has(.ask .btn) h2 {
+  #demo:has(.ask .btn) h2 {
     opacity: 0;
   }
 }

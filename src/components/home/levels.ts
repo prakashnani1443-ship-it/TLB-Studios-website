@@ -1,18 +1,9 @@
-/** The levels of the building, from the ground up. Order and ids match the sections of the page. */
+/** The sections of the page, in order. Ids match the sections and the scenes of the engine. */
 export const levels = [
-  { id: "arrival", name: "Arrival", about: "We build AI for business" },
-  { id: "think", name: "Think", about: "Unstructured possibilities" },
-  { id: "learn", name: "Learn", about: "Intelligence finds relationships" },
-  { id: "build", name: "Build", about: "Intelligence becomes a working system" },
-  {
-    id: "pillars",
-    name: "Three pillars",
-    about: "Artificial Intelligence, Technology, Creativity",
-  },
-  { id: "ask", name: "What to ask for", about: "Five things we build, in your words" },
-  { id: "action", name: "In action", about: "Four businesses, one way of working" },
-  { id: "works", name: "Projects", about: "Metal is in use, glass is being built" },
-  { id: "lab", name: "Lab", about: "Your name becomes a building" },
-  { id: "people", name: "People", about: "Warm light means a person" },
-  { id: "start", name: "Start", about: "Every word raises a level" },
+  { id: "top", name: "Home", about: "We build AI for business" },
+  { id: "capabilities", name: "What we build", about: "Five things, one tower" },
+  { id: "demo", name: "Demo", about: "Watch an agent do a day’s job" },
+  { id: "work", name: "Work", about: "One is live, one is being built" },
+  { id: "about", name: "About", about: "Who decides, and how we work" },
+  { id: "contact", name: "Contact", about: "Tell us what takes too long" },
 ];

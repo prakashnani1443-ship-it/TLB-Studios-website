@@ -14,7 +14,7 @@ export default function SiteFrame({ children }: { children: ReactNode }) {
         <Link className="logo" href="/" aria-label="TLB Studios, home">
           <Logo />
         </Link>
-        <Link className="hd" href="/#start">
+        <Link className="hd" href="/#contact">
           Start a project
         </Link>
       </header>

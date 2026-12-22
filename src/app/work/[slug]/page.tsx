@@ -38,7 +38,7 @@ export default async function WorkPage({ params }: PageProps) {
   return (
     <SiteFrame>
       <article>
-        <Link className="line" href="/#works">
+        <Link className="line" href="/#work">
           All projects
         </Link>
         <h1>{project.title}</h1>
@@ -80,7 +80,7 @@ export default async function WorkPage({ params }: PageProps) {
       <aside className="onward">
         <h2>Something like this in your business?</h2>
         <div className="row">
-          <Link className="btn" href="/#start">
+          <Link className="btn" href="/#contact">
             Start a project
           </Link>
           <Link className="line" href={`/work/${next.slug}`}>

@@ -8,10 +8,8 @@ import {
   norm,
   perspective,
   clamp,
-  lerp,
   type V3,
 } from "./maths";
-import type { Rect } from "./scenes";
 import {
   BACKDROP_FRAG,
   BLADE_FRAG,
@@ -26,15 +24,18 @@ import {
   QUAD_VERT,
   SHADOW_FRAG,
   UP_FRAG,
-  WORD_FRAG,
 } from "./shaders";
-import type { Word } from "./words";
 
 /** Numbers per instance, and the most instances of one mesh. */
 const STRIDE = 24;
 const MOST = 420;
 const SHADOW = 1536;
 const SUN = norm([-0.45, 0.8, 0.5]);
+
+/** Where a building meets the floor: x, z, half depth, how much of it is there. */
+export type Foot = [number, number, number, number];
+/** Most buildings on the floor at once, while one scene turns into the next. */
+const FEET = 4;
 
 export type Shot = {
   eye: V3;
@@ -43,16 +44,11 @@ export type Shot = {
   dist: number;
   tan: number;
   shift: [number, number];
-  day: number;
   fog: number;
-  floor: number;
+  ground: Foot[];
   glow: [number, number];
   time: number;
   grain: number;
-  /** drawn flat behind the blades */
-  flat: { word: Word; rect: Rect; alpha: number }[];
-  /** drawn as a wall standing in the scene */
-  wall?: { word: Word; cap: number; x: number; alpha: number };
 };
 
 type Target = {
@@ -113,7 +109,6 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     shadow: program(BLADE_VERT, SHADOW_FRAG),
     floor: program(FLOOR_VERT, FLOOR_FRAG),
     backdrop: program(QUAD_VERT, BACKDROP_FRAG),
-    word: program(QUAD_VERT, WORD_FRAG),
     down: program(POST_VERT, DOWN_FRAG),
     up: program(POST_VERT, UP_FRAG),
     finish: program(POST_VERT, FINISH_FRAG),
@@ -443,7 +438,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     const reach = clamp(s.dist * s.tan * 1.5, 7, 22);
     const lit: V3 = [
       s.target[0],
-      Math.max(s.floor, s.target[1] * 0.75),
+      s.target[1] * 0.75,
       s.target[2],
     ];
     const from: V3 = [
@@ -468,7 +463,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       const n = pr.u;
       gl.uniformMatrix4fv(n.VP, false, vp);
       gl.uniform3fv(n.eye, s.eye);
-      gl.uniform4f(n.look, s.day, s.fog, s.time, s.floor);
+      gl.uniform2f(n.look, s.fog, s.time);
       gl.uniform4f(n.frame, 1 / w, 1 / h, s.glow[0], s.glow[1]);
       if (n.pxk) gl.uniform1f(n.pxk, (2 * s.tan) / h);
       if (n.clip) gl.uniform1f(n.clip, clip);
@@ -498,34 +493,6 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         );
       gl.drawElementsInstanced(gl.TRIANGLES, m.points, gl.UNSIGNED_SHORT, 0, n);
     };
-    const drawWord = (
-      vp: Float32Array,
-      w: number,
-      h: number,
-      word: Word,
-      rect: Rect,
-      origin: Rect,
-      mode: 1 | 2,
-      alpha: number,
-    ) => {
-      bind(programs.word, vp, w, h, 0);
-      const n = programs.word.u;
-      gl.bindTexture(gl.TEXTURE_2D, word.texture);
-      gl.uniform1i(n.tx, 0);
-      gl.uniform4fv(n.rect, rect);
-      gl.uniform4fv(n.org, origin);
-      gl.uniform1f(n.mode, mode);
-      gl.uniform1f(n.al, alpha);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      gl.disable(gl.CULL_FACE);
-      strip();
-      gl.enable(gl.CULL_FACE);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    };
-
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
@@ -550,19 +517,19 @@ export function createRenderer(gl: WebGL2RenderingContext) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);
       bind(programs.backdrop, vp, w, h, clip);
-      gl.uniform1f(programs.backdrop.u.mode, 0);
       strip();
       if (!mirrored) {
         gl.enable(gl.DEPTH_TEST);
         bind(programs.floor, vp, w, h, clip);
         gl.bindTexture(gl.TEXTURE_2D, mirror.texture);
         gl.uniform1i(programs.floor.u.refl, 0);
+        const feet = new Float32Array(FEET * 4);
+        s.ground.slice(0, FEET).forEach((f, i) => feet.set(f, i * 4));
+        gl.uniform4fv(programs.floor.u["foot[0]"], feet);
         gl.disable(gl.CULL_FACE);
         strip();
         gl.enable(gl.CULL_FACE);
         gl.disable(gl.DEPTH_TEST);
-        for (const f of s.flat)
-          drawWord(vp, w, h, f.word, f.rect, [0, 0, 0, 0], 1, f.alpha * 0.92);
       }
       gl.enable(gl.DEPTH_TEST);
       gl.frontFace(mirrored ? gl.CW : gl.CCW);
@@ -578,24 +545,6 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         draw(blocks);
         gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-      }
-      if (s.wall) {
-        /* the word stands on the floor and rises with its section */
-        const { word, cap, x, alpha } = s.wall;
-        const foot = s.floor - 0.06 * cap - (1 - alpha) * cap * 0.6;
-        drawWord(
-          vp,
-          w,
-          h,
-          word,
-          [0, 0, (word.w * cap) / 2, (word.h * cap) / 2],
-          [x, foot, -2.4, 0],
-          2,
-          alpha *
-            (mirrored
-              ? 0.38
-              : 0.95) /* its reflection stays quieter than the text laid over it */,
-        );
       }
       if (blades.glasses) {
         bind(programs.blade, vp, w, h, clip);
@@ -614,10 +563,10 @@ export function createRenderer(gl: WebGL2RenderingContext) {
 
     /* the same scene upside down, for the polished floor */
     // prettier-ignore
-    const flip = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * s.floor, 0, 1]);
+    const flip = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, mirror.frame);
     gl.viewport(0, 0, mirror.w, mirror.h);
-    scene(mulMat(view, flip), mirror.w, mirror.h, s.floor - 0.02, true);
+    scene(mulMat(view, flip), mirror.w, mirror.h, -0.02, true);
     gl.bindTexture(gl.TEXTURE_2D, mirror.texture);
     gl.generateMipmap(gl.TEXTURE_2D);
 
@@ -649,7 +598,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         down.u.k,
         step / source.w,
         step / source.h,
-        k ? 0 : lerp(0.42, 1.5, s.day),
+        k ? 0 : 0.6,
         0,
       );
       strip();
@@ -675,7 +624,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     gl.useProgram(finish.p);
     gl.uniform1i(finish.u.a, 0);
     gl.uniform1i(finish.u.b, 2);
-    gl.uniform4f(finish.u.k, lerp(0.1, 0.05, s.day), s.day, s.grain, 0);
+    gl.uniform4f(finish.u.k, 0.045, 0, s.grain, 0);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, blooms[0].texture);
     gl.activeTexture(gl.TEXTURE0);

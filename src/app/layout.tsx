@@ -4,14 +4,6 @@ import { site } from "@/lib/site-config";
 import "./globals.css";
 
 const upright = Ysabeau_Office({ variable: "--font-upright", subsets: ["latin"] });
-/* the italic is only used further down the page, so it does not compete with the first screen */
-const italic = Ysabeau_Office({
-  variable: "--font-italic",
-  subsets: ["latin"],
-  style: "italic",
-  preload: false,
-});
-
 const shareImage = {
   url: "/images/brand/og-image.png",
   width: 1200,
@@ -60,11 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${upright.variable} ${italic.variable}`}
-    >
+    <html lang="en" data-scroll-behavior="smooth" className={upright.variable}>
       <body>{children}</body>
     </html>
   );
