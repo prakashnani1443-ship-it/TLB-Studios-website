@@ -6,7 +6,7 @@ export const site = {
   title: "TLB Studios: AI agents, business software and generative creative work",
   description:
     "TLB Studios in Hyderabad designs and builds AI agents, business automation, software systems, digital products and generative creative experiences.",
-  url: "https://tlb-studios-website.vercel.app",
+  url: "https://www.tlbstudios.in",
 };
 
 export const contact = {
