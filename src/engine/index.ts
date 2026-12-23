@@ -3,12 +3,11 @@
 // stopping holds. Cyan light is the machine at work, warm light is a person.
 import { stage } from "@/lib/stage";
 import {
+  CH,
   LEVELS,
   createLayouts,
-  joints,
   levelY,
   middle,
-  type LayoutName,
   type Pose,
 } from "./layouts";
 import {
@@ -29,13 +28,14 @@ import {
   type Quat,
   type V3,
 } from "./maths";
-import { createRenderer, type Shot } from "./renderer";
+import { createRenderer, type Foot, type Shot } from "./renderer";
 import {
   KEPT,
   createScenes,
   fitWords,
   scatter,
   type BuildWord,
+  type Light,
   type Scene,
   type SceneId,
 } from "./scenes";
@@ -70,6 +70,7 @@ function between(
     m: lerp(A.m ?? 0, B.m ?? 0, v),
     g: lerp(A.g ?? 0, B.g ?? 0, v),
     sk: lerp(A.sk ?? 0, B.sk ?? 0, v),
+    far: lerp(A.far ?? 1, B.far ?? 1, v),
   };
 }
 
@@ -95,25 +96,29 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   let raf = 0;
 
   const touch = matchMedia("(hover: none)").matches;
-  const slices = innerWidth <= PHONE ? 16 : 24;
-  const { blades, layouts, spread } = createLayouts(slices);
-  const light = {
+  const phone = innerWidth <= PHONE;
+  const slices = phone ? 16 : 24;
+  const light: Light = {
     demo: Array<number>(LEVELS).fill(0),
     start: Array<number>(LEVELS).fill(0),
+    pillar: [1, 0, 0],
+    focus: 0,
+    door: 0,
+    room: 0,
   };
+  const { blades, layouts, joints, spread, feet } = createLayouts(slices, light.pillar);
   const scenes = createScenes(light);
-  const renderer = createRenderer(gl);
+  const renderer = createRenderer(gl, phone);
   host.append(canvas);
 
-  /* ---------- the page: scenes stand still in their sections, solid pages cover them ---------- */
-  const all = [...document.querySelectorAll<HTMLElement>("main > section")];
-  const sections = all.filter((s) => s.id in scenes);
-  const sheets = all.filter((s) => s.classList.contains("sheet"));
+  /* ---------- the page: scenes stand still in their sections ---------- */
+  const sections = [...document.querySelectorAll<HTMLElement>("main > section")].filter(
+    (s) => s.id in scenes,
+  );
   const insides = sections.map((s) => s.firstElementChild as HTMLElement);
   const order = sections.map((s) => scenes[s.id as SceneId]);
   const shown: string[] = [];
   let edges: [number, number][] = [];
-  let covers: [number, number][] = [];
 
   const measure = () => {
     const vh = innerHeight;
@@ -121,17 +126,9 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     insides.forEach(
       (n) => (n.style.top = `${Math.min(0, vh - n.offsetHeight)}px`),
     );
-    const span = (s: HTMLElement): [number, number] => {
+    edges = sections.map((s) => {
       const r = s.getBoundingClientRect();
       return [r.top + scrollY, r.bottom + scrollY - vh];
-    };
-    edges = sections.map(span);
-    /* a page fades in at its top and out at its foot: it hides the scene only in between */
-    covers = sheets.map((s) => {
-      const fade =
-        parseFloat(getComputedStyle(s).getPropertyValue("--fade")) || 0;
-      const [top, foot] = span(s);
-      return [top + fade, foot - fade];
     });
     stage.dirty = true;
   };
@@ -177,17 +174,21 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   /* how much of the full resolution is drawn: a still picture gets all of it, a moving one what the machine can carry */
   const REST = 0;
   const MOVE = 1;
-  const share = [1, touch ? 0.8 : 1];
+  const share = [1, touch ? 0.7 : 1];
 
   function size() {
     upright = innerWidth < innerHeight * 0.9;
     spread.pillars = upright ? 6.4 : 8.2;
     spread.works = upright ? 6.4 : 8.6;
     scenes.works.target[0] = spread.works / 2;
+    /* a short phone needs the lower part for the words */
+    const short = innerHeight < 740;
+    scenes.pillars.distM = short ? 54 : 42;
+    scenes.pillars.shiftM = [0, short ? 0.64 : 0.54];
     const { clientWidth: w, clientHeight: h } = canvas;
     const density = Math.min(
       devicePixelRatio || 1,
-      2,
+      phone ? 1.6 : 2,
       Math.max(0.8, Math.sqrt(4.2e6 / (w * h))),
     );
     renderer.resize(w * density, h * density, share);
@@ -250,6 +251,8 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   let last = 0;
   let scrolledAt = 0;
   let odd = false;
+  let sinceYes = 0;
+  const crest = Array<number>(LEVELS).fill(0);
   const mouse = { x: 0, y: 0, atX: 0, atY: 0 };
 
   function frame(now: number) {
@@ -276,8 +279,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     mouse.atX += ((still ? 0 : mouse.x) - mouse.atX) * ease * 0.5;
     mouse.atY += ((still ? 0 : mouse.y) - mouse.atY) * ease * 0.5;
 
-    /* which two scenes, and how far between them. Under a paper page the scene
-       changes unseen, and nothing is drawn. */
+    /* which two scenes, and how far between them */
     let i = 0;
     while (i < order.length - 1 && y > edges[i + 1][0]) i++;
     let j = i;
@@ -287,10 +289,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
     );
     if (y > edges[i][1] && i < order.length - 1) {
       u = clamp((y - edges[i][1]) / (edges[i + 1][0] - edges[i][1]));
-      const hidden = covers.some(
-        (c) => c[0] > edges[i][0] && c[1] < edges[i + 1][0],
-      );
-      if (still || hidden) u = u < 0.5 ? 0 : 1;
+      if (still) u = u < 0.5 ? 0 : 1;
       progress = 1;
       if (u === 1) {
         i = j = i + 1;
@@ -304,11 +303,19 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
 
     /* light climbs level by level: the demonstration in pairs, the enquiry word by word */
     const { demo } = stage;
+    const toward = (now: number, want: number, speed: number) =>
+      still ? want : now + (want - now) * (1 - Math.exp(-dt * speed));
+    /* the moment of approval: one wave of light from the ground to the roof, then all of it stays lit */
+    sinceYes = demo.done ? sinceYes + dt : 0;
     for (let k = 0; k < LEVELS; k++) {
       const step = k >> 1;
       const waiting = -1.7 - 0.35 * Math.sin(time * 2.4);
+      const passed = sinceYes * 8 - k;
+      crest[k] = demo.done && !still ? Math.exp(-(passed - 1) * (passed - 1) * 0.22) : 0;
       const want = demo.done
-        ? 1.35
+        ? passed > 0 || still
+          ? 2.8 + 5 * crest[k]
+          : 0.6
         : step < demo.step
           ? 0.95
           : step === demo.step
@@ -316,30 +323,28 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
               ? waiting
               : 1.9
             : 0.03;
-      const word = stage.words > k ? -1.15 : 0.05;
-      light.demo[k] +=
-        (want - light.demo[k]) * (still ? 1 : 1 - Math.exp(-dt * 4));
-      light.start[k] +=
-        (word - light.start[k]) * (still ? 1 : 1 - Math.exp(-dt * 3));
+      light.demo[k] = toward(light.demo[k], want, demo.done ? 9 : 4);
+      light.start[k] = toward(light.start[k], stage.words > k ? -1.15 : 0.05, 3);
     }
+    light.door = toward(light.door, demo.done && (still || sinceYes > 1.3) ? 1.6 : 0, 3);
+    light.room = toward(light.room, demo.done ? 0.55 : 0, demo.done ? 2 : 4);
+    for (let k = 0; k < 3; k++)
+      light.pillar[k] = toward(light.pillar[k], k === stage.pillar ? 1 : 0, 4.5);
+    light.focus = spread.pillars * (light.pillar[2] - light.pillar[0]);
 
     /* words leave before the building moves */
-    order.forEach((_, k) => {
-      if (k === i) return show(k, resting ? 1 : 1 - smooth(0.06, 0.4, u));
-      if (k === j) return show(k, smooth(0.62, 0.94, u));
-      const low = Math.min(edges[k][0], edges[i][0]);
-      const high = Math.max(edges[k][0], edges[i][0]);
-      const paperBetween = covers.some((c) => c[0] > low && c[0] < high);
-      show(k, resting && Math.abs(k - i) === 1 && paperBetween ? 1 : 0);
-    });
-    if (
-      covers.some((c) =>
-        [scrollY, y].every((v) => v >= c[0] - 1 && v <= c[1] + 1),
-      )
-    ) {
-      counted = 0;
-      return;
-    }
+    order.forEach((_, k) =>
+      show(
+        k,
+        k === i
+          ? resting
+            ? 1
+            : 1 - smooth(0.06, 0.4, u)
+          : k === j
+            ? smooth(0.62, 0.94, u)
+            : 0,
+      ),
+    );
 
     adapt(now, still || now - scrolledAt > 160 ? REST : MOVE);
 
@@ -389,8 +394,11 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
 
     /* ---------- blades ---------- */
     renderer.begin();
-    const pose = (s: Scene, q: (typeof blades)[number]) =>
-      (s.loose && q[s.loose]) || layouts[s.lay](q, time);
+    const pose = (s: Scene, q: (typeof blades)[number]): Pose => {
+      const l = (s.loose && q[s.loose]) || layouts[s.lay](q, time);
+      const up = s.id === "action" ? crest[q.j] : 0;
+      return up > 0.01 ? { ...l, s: l.s * (1 + 0.07 * up) } : l;
+    };
     const stay = resting || (stands(a) && stands(b));
     const leaving = stay ? 1 : 1 - smooth(0, 0.16, u);
     const arriving = stay ? 1 : smooth(0.84, 1, u);
@@ -410,9 +418,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         : 0
       : joints[near.lay]
         ? 1
-        : near.lay === "wall"
-          ? 0.6
-          : 0;
+        : 0;
 
     const poses = blades.map((q) => {
       const A = pose(a, q);
@@ -436,6 +442,15 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         B.h * B.s;
       close[k] = (A.sk ?? 0) > 0.5 ? 0 : clamp(1 - gap / 0.4);
     }
+    /* and how closely each level sits on the next: the joint between them is dark unless it is lit */
+    const rise = slices * (near.lay === "three" ? 3 : 1);
+    const tight = (k: number) => {
+      const A = poses[k];
+      const B = poses[k + rise];
+      if (!A || !B || (A.sk ?? 0) > 0.5) return 0;
+      const gap = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]) / A.s - CH;
+      return clamp(1 - Math.abs(gap) / 0.9);
+    };
     /* front blades first, so what they hide is never shaded */
     for (let n = 0; n < poses.length; n++) {
       const k = near.lay === "nave" ? n : poses.length - 1 - n;
@@ -450,16 +465,16 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
             1.5 * Math.pow(0.5 + 0.5 * Math.cos(q.w * 38 - time * 0.8), 6)) *
           leaving;
       if (dress) {
-        low = q.j === 0 ? door * -1.1 : seams[q.j - 1] * dress;
-        high = seams[q.j] * dress;
+        const level = near.lay !== "three" ? q.j : q.j % 3 === 1 ? (q.j / 3) | 0 : LEVELS;
+        low = level === 0 ? door * -1.1 : (seams[level - 1] ?? 0) * dress;
+        high = (seams[level] ?? 0) * dress;
         const loosePart = near.loose === "found" && (q.j > 1 || q.k >= KEPT);
         if (loosePart || (near.lay === "works" && q.j > 4)) low = high = 0;
       }
-      if (near.lay === "iris" || (near.lay === "three" && q.j % 3 === 0)) {
-        const turn =
-          (near.lay === "iris" ? q.w : (((q.j / 3) | 0) + q.v) / 4) * 6.283;
+      if (near.lay === "three" && q.j % 3 === 0) {
+        const turn = (((q.j / 3) | 0) + q.v) / 4 * 2 * PI;
         high =
-          2.2 *
+          (0.6 + 2 * light.pillar[0]) *
           Math.pow(Math.max(0, Math.cos(turn * 2 - time * 0.5)), 10) *
           leaving;
       }
@@ -474,7 +489,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
           k < poses.length - 1 ? poses[k + 1].r * close[k] : 0,
           k ? poses[k - 1].r * close[k - 1] : 0,
           low, high, g, 0,
-          l.sk ?? 0, 0, 0, 0,
+          l.sk ?? 0, tight(k), tight(k - rise), l.far ?? 1,
         ],
         g > 0.02,
       );
@@ -508,7 +523,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
       );
     const quiet = resting && near.id !== "build" && near.id !== "action";
     const bars = (s: Scene, strength: number, p: number) => {
-      const at = joints[s.lay as LayoutName];
+      const at = joints[s.lay];
       if (strength < 0.01 || s.loose || !at) return;
       for (let k = 0; k < LEVELS - 1; k++) {
         const power = (stay ? seams[k] : s.seam(k, p)) * strength;
@@ -516,13 +531,13 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         if (Math.abs(power) < 0.015 || !z) continue;
         for (const side of [1, -1]) {
           const turn = side > 0 ? -PI / 4 : (-3 * PI) / 4;
-          const cx = H * side * 1.15;
-          const cy = -H * 0.62 + H * 0.53;
+          const cx = H * side * 1.15 * z[4];
+          const cy = (-H * 0.62 + H * 0.53) * z[4];
           block({
             p: [z[0] + cx, z[1] + cy, z[2]],
             q: turnZ(turn),
-            size: [0.64, 0.014, z[3] - 0.06],
-            on: [cx, cy, turn, 1],
+            size: [0.64 * z[4], 0.014 * z[4], z[3] - 0.06],
+            on: [cx / z[4], cy / z[4], turn, z[4]],
             seed: k * 0.13,
             flow: quiet ? -1 : 1,
             power,
@@ -612,12 +627,15 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
           ? smooth(0.45, 0.95, u)
           : 0;
     const wall = presence("build");
+    const foot = (s: Scene, w: number): Foot[] =>
+      s.loose || s.floor < 0 ? [] : feet(s.lay).map((at) => [...at, w]);
     const shot: Shot = {
       eye,
       target,
       dist,
       tan,
       floor,
+      ground: resting ? foot(a, 1) : [...foot(a, 1 - e), ...foot(b, e)],
       time,
       shift: [
         lerp(from.shift[0], to.shift[0], e),

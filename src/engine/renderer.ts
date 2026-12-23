@@ -33,8 +33,12 @@ import type { Word } from "./words";
 /** Numbers per instance, and the most instances of one mesh. */
 const STRIDE = 24;
 const MOST = 420;
-const SHADOW = 1536;
 const SUN = norm([-0.45, 0.8, 0.5]);
+
+/** Where a building meets the floor: x, z, half depth, how much of it is there. */
+export type Foot = [number, number, number, number];
+/** Most buildings on the floor at once, while one scene turns into the next. */
+const FEET = 4;
 
 export type Shot = {
   eye: V3;
@@ -46,6 +50,7 @@ export type Shot = {
   day: number;
   fog: number;
   floor: number;
+  ground: Foot[];
   glow: [number, number];
   time: number;
   grain: number;
@@ -65,13 +70,17 @@ type Target = {
 
 export type Renderer = ReturnType<typeof createRenderer>;
 
-export function createRenderer(gl: WebGL2RenderingContext) {
+/** A phone gets a smaller shadow, a smaller reflection and fewer layers of grain: details its screen is too small to show. */
+export function createRenderer(gl: WebGL2RenderingContext, phone: boolean) {
+  const SHADOW = phone ? 1024 : 1536;
+  const MIRROR = phone ? 0.34 : 0.45;
   /* ---------- programs ---------- */
   /* nothing asks for a result here, so the browser can compile away from the main thread */
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const shader = (type: number, source: string) => {
     const s = gl.createShader(type)!;
-    gl.shaderSource(s, source);
+    /* the version has to stay the first line */
+    gl.shaderSource(s, phone ? source.replace("\n", "\n#define LITE\n") : source);
     gl.compileShader(s);
     return s;
   };
@@ -401,7 +410,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
     sizes[k] = {
       smooth: { frame, colour, depth },
       main: createTarget(w, h, { format: gl.RGB10_A2 }),
-      mirror: createTarget((w * 0.45) | 0, (h * 0.45) | 0, {
+      mirror: createTarget((w * MIRROR) | 0, (h * MIRROR) | 0, {
         format: gl.RGB10_A2,
         mips: true,
         depth: true,
@@ -557,6 +566,9 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         bind(programs.floor, vp, w, h, clip);
         gl.bindTexture(gl.TEXTURE_2D, mirror.texture);
         gl.uniform1i(programs.floor.u.refl, 0);
+        const feet = new Float32Array(FEET * 4);
+        s.ground.slice(0, FEET).forEach((f, i) => feet.set(f, i * 4));
+        gl.uniform4fv(programs.floor.u["foot[0]"], feet);
         gl.disable(gl.CULL_FACE);
         strip();
         gl.enable(gl.CULL_FACE);

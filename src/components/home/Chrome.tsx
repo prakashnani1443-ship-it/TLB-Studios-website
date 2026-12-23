@@ -1,56 +1,29 @@
 "use client";
 
-// Header, level rail, phone dock and directory. Everything that floats above
-// the page and has to know what is underneath it.
+// Header, section rail, phone dock and directory: everything that floats above the page.
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { setStill, useStill } from "@/lib/stage";
 import { levels } from "./levels";
+import MotionSwitch from "./MotionSwitch";
 
-function MotionSwitch() {
-  const still = useStill();
-  return (
-    <button type="button" className="mo" onClick={() => setStill(!still)}>
-      {still ? "Play motion" : "Pause motion"}
-    </button>
+/** The section the visitor is in. */
+const read = () =>
+  Math.max(
+    0,
+    levels.findLastIndex(({ id }) => {
+      const top = document.getElementById(id)?.getBoundingClientRect().top;
+      return top !== undefined && top <= innerHeight * 0.5;
+    }),
   );
-}
-
-/** Where the visitor is, and which floating parts lie over a page of text there. */
-function read() {
-  const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
-  if (!sections.length) return null; /* the visitor is on the way to another page */
-  const vh = innerHeight;
-  const box = sections.map((s) => s.getBoundingClientRect());
-  /* a page fades in and out over its first and last 110 pixels */
-  const sheet = (i: number) => sections[i].classList.contains("sheet");
-  const covered = (y: number) =>
-    sections.some((_, i) => sheet(i) && box[i].top + 80 <= y && box[i].bottom - 80 >= y);
-
-  let now = 0;
-  box.forEach((b, i) => b.top <= vh * 0.5 && (now = i));
-  const flags = [
-    covered(40) && "onp",
-    covered(vh - 24) && "onb",
-    [-150, 0, 150].some((d) => covered(vh / 2 + d)) && "onm",
-  ];
-  const passed = sections.slice(0, now + 1).map((s) => s.id);
-  const level = levels.findLastIndex((l) => passed.includes(l.id));
-  return { level: Math.max(0, level), look: flags.filter(Boolean).join(" ") };
-}
 
 export default function Chrome() {
-  const [{ level, look }, setPlace] = useState({ level: 0, look: "" });
+  const [level, setLevel] = useState(0);
   const directory = useRef<HTMLDialogElement>(null);
   const open = () => directory.current?.showModal();
   const close = () => directory.current?.close();
 
   useEffect(() => {
-    const update = () => {
-      const next = read();
-      if (next)
-        setPlace((old) => (old.level === next.level && old.look === next.look ? old : next));
-    };
+    const update = () => setLevel(read());
     update();
     addEventListener("scroll", update, { passive: true });
     addEventListener("resize", update);
@@ -61,7 +34,7 @@ export default function Chrome() {
   }, []);
 
   return (
-    <div className={`chrome ${look}`}>
+    <div className="chrome">
       <header>
         <a className="logo" href="#arrival" aria-label="TLB Studios, top of page">
           <Logo />
@@ -74,7 +47,7 @@ export default function Chrome() {
           Start a project
         </a>
       </header>
-      <nav aria-label="Levels">
+      <nav aria-label="Sections">
         <ol className="rail">
           {levels.map((l, i) => (
             <li key={l.id}>

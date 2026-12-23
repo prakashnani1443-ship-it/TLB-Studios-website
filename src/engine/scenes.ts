@@ -23,9 +23,6 @@ export type SceneId =
   | "learn"
   | "build"
   | "pillars"
-  | "ai"
-  | "tech"
-  | "cre"
   | "action"
   | "works"
   | "lab"
@@ -89,8 +86,21 @@ type Written = Omit<Scene, "id" | keyof typeof PLAIN> & Partial<typeof PLAIN>;
 
 export type Scenes = Record<SceneId, Scene>;
 
-/** demo and start hold the light of each level, eased by the engine. */
-export function createScenes(light: { demo: number[]; start: number[] }): Scenes {
+/** What the visitor changes, eased by the engine. */
+export type Light = {
+  /** the light of each level */
+  demo: number[];
+  start: number[];
+  /** how much each pillar is the one being read, and where that is, in metres from the middle */
+  pillar: number[];
+  focus: number;
+  /** the door that opens when a person approves */
+  door: number;
+  /** and the room around it fills with light */
+  room: number;
+};
+
+export function createScenes(light: Light): Scenes {
   const written: Record<SceneId, Written> = {
     arrival: {
       lay: "deep",
@@ -147,66 +157,24 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       lay: "three",
       yaw: 0,
       pitch: 3,
-      dist: 36,
-      target: [-0.4, 4.1, 0],
+      dist: 45,
+      get target(): V3 {
+        return [light.focus * 0.12, 4.1, 0];
+      },
       fov: 30,
-      shift: [-0.02, 0.1],
-      yawM: -36,
+      shift: [-0.08, 0.46],
+      yawM: 0,
       pitchM: 4,
-      distM: 68,
-      targetM: [-0.6, 4.4, 0],
-      shiftM: [0.04, 0.42],
-      creep: [-12, 0, 0],
-      day: 1,
+      distM: 42,
+      /* a phone is too narrow for three: the camera walks from one to the next */
+      get targetM(): V3 {
+        return [light.focus, 4.3, 0];
+      },
+      shiftM: [0, 0.54],
+      creep: [-14, 0, 0],
+      day: 0.3,
       fog: 0.0062,
-    },
-    ai: {
-      lay: "iris",
-      yaw: -30,
-      pitch: 2,
-      dist: 33,
-      distM: 52,
-      target: [0, 6.2, 0],
-      fov: 36,
-      shift: [0.37, 0.02],
-      shiftM: [0, 0.075],
-      creep: [18, 0, 0],
-      day: 1,
-      fog: 0.0062,
-      glow: [0.3, 0],
-      people: [[0, 4.6, 1.15]],
-    },
-    tech: {
-      lay: "wall",
-      yaw: 34,
-      pitch: 7,
-      dist: 25,
-      distM: 41,
-      target: [0, 2.9, 0],
-      fov: 36,
-      shift: [0.16, 0.2],
-      shiftM: [0.1, 0.06],
-      creep: [-14, 0, -1],
-      day: 1,
-      fog: 0.0062,
-      glow: [0.2, 0],
-      seam: () => 0.9,
-    },
-    cre: {
-      lay: "shell",
-      yaw: -26,
-      pitch: 4,
-      dist: 33,
-      distM: 47,
-      target: [0.6, 6.9, 0],
-      targetM: [0.6, 6, 0],
-      fov: 38,
-      shift: [0.36, -0.03],
-      shiftM: [0, 0.04],
-      creep: [34, 0, 0],
-      day: 1,
-      fog: 0.0062,
-      glow: [0.3, 0],
+      seam: (j) => (j < 3 ? 1.6 * light.pillar[1] : 0),
     },
     action: {
       lay: "tower",
@@ -222,6 +190,13 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       fog: 0.0105,
       glow: [0.44, -0.3],
       seam: (j) => light.demo[j],
+      get door() {
+        return light.door;
+      },
+      get day() {
+        return light.room;
+      },
+      people: [[0.62, 3.1, 0.62]],
     },
     works: {
       lay: "works",
@@ -232,9 +207,9 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       fov: 36,
       shift: [0.17, 0.33],
       yawM: -14,
-      distM: 42,
+      distM: 60,
       targetM: [3.2, 3.7, 0],
-      shiftM: [0, 0.34],
+      shiftM: [0, 0.56],
       creep: [14, 0, 0],
       fog: 0.0115,
       glow: [0.2, -0.1],
@@ -259,6 +234,8 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
     people: {
       lay: "nave",
       yaw: 5,
+      /* a tall screen is narrow: stand nearer the middle, so the far light is never behind a wall */
+      yawM: 2,
       pitch: -1.5,
       dist: 15,
       distM: 17,
@@ -281,7 +258,7 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
       target: [0, 6.4, 0],
       fov: 52,
       shift: [0.4, -0.12],
-      shiftM: [0.02, 0.72],
+      shiftM: [0.02, 0.9],
       creep: [-6, 0, 0],
       fog: 0.0145,
       glow: [0.4, -0.35],
@@ -291,7 +268,11 @@ export function createScenes(light: { demo: number[]; start: number[] }): Scenes
     },
   };
   return Object.fromEntries(
-    Object.entries(written).map(([id, s]) => [id, { ...PLAIN, ...s, id }]),
+    /* assigned the other way round, so a value that is read live stays live */
+    Object.entries(written).map(([id, s]) => {
+      const rest = Object.fromEntries(Object.entries(PLAIN).filter(([key]) => !(key in s)));
+      return [id, Object.assign(s, rest, { id })];
+    }),
   ) as unknown as Scenes;
 }
 

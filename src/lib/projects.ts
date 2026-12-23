@@ -4,7 +4,7 @@
 export type Project = {
   slug: string;
   title: string;
-  status: "Live" | "In development" | "Active" | "Planned";
+  status: "Live" | "In development" | "Active";
   statusLine: string;
   /** One sentence for search results. */
   summary: string;
@@ -124,41 +124,6 @@ export const projects: Project[] = [
       "Campaign content",
     ],
     tools: ["Website platform", "Content production tools", "Social scheduling"],
-    featured: false,
-  },
-  {
-    slug: "dental-clinic-digital-system",
-    title: "Dental clinic system",
-    status: "Planned",
-    statusLine: "Planned, not started",
-    summary: "A planned system for clinics: website, patient communication and enquiry tracking.",
-    problem:
-      "Local clinics often have no clear website and no simple way to keep track of patient enquiries.",
-    answer:
-      "The plan is a clinic website with patient communication and enquiry tracking behind it.",
-    floors: [
-      { name: "Website", does: "Presents the clinic online.", built: false },
-      { name: "Enquiries", does: "Patient questions, tracked in one place.", built: false },
-      {
-        name: "Messages",
-        does: "Communication between the clinic and its patients.",
-        built: false,
-      },
-      { name: "Marketing", does: "Support for the clinic’s digital marketing.", built: false },
-    ],
-    floorsNote: "Planned system section. No floor has been built.",
-    facts: [
-      { name: "Planned", text: "Clinic website, enquiry tracking and communication workflow." },
-      { name: "Status", text: "Planned. Work has not started." },
-      { name: "Result", text: "None to report." },
-    ],
-    features: [
-      "Clinic website",
-      "Patient enquiry tracking",
-      "Communication workflow",
-      "Marketing support",
-    ],
-    tools: ["Website platform", "Enquiry tracking", "Communication tools"],
     featured: false,
   },
 ];

@@ -2,55 +2,13 @@ import Link from "next/link";
 import Chrome from "@/components/home/Chrome";
 import Demo from "@/components/home/Demo";
 import Enquiry from "@/components/home/Enquiry";
-import Lab from "@/components/home/Lab";
+import Pillars from "@/components/home/Pillars";
 import Scene from "@/components/home/Scene";
 import Stage from "@/components/home/Stage";
-import { Facts, Preview, Section, Status } from "@/components/work/Parts";
+import { pillars } from "@/components/home/offer";
+import { Status } from "@/components/work/Parts";
 import { projects } from "@/lib/projects";
 import { contact, site } from "@/lib/site-config";
-
-const pillars = [
-  {
-    id: "ai",
-    name: ["Artificial ", "Intelligence"],
-    line: "Reads, prepares and asks.",
-  },
-  { id: "tech", name: ["Technology"], line: "Keeps the work running." },
-  { id: "cre", name: ["Creativity"], line: "Makes it worth noticing." },
-];
-
-const asks = [
-  {
-    said: "We answer the same questions all day.",
-    name: "AI agents",
-    does: "An agent reads each message, prepares the answer from your own information and passes the odd ones to you.",
-    first: "your WhatsApp enquiries",
-  },
-  {
-    said: "Things get forgotten between people.",
-    name: "Business automation",
-    does: "Reminders, handovers and approvals move on their own, and nothing waits in someone’s memory.",
-    first: "one job that is often late",
-  },
-  {
-    said: "Everything lives in sheets and chats.",
-    name: "Software systems",
-    does: "One system for customers, orders, tasks and staff, shaped to the way you already work.",
-    first: "the sheet everyone is afraid to touch",
-  },
-  {
-    said: "Customers have to call us for everything.",
-    name: "Digital products",
-    does: "A website or web app where people can book, ask, order and check for themselves.",
-    first: "the question you hear most",
-  },
-  {
-    said: "We look like everyone else.",
-    name: "Generative creative experiences",
-    does: "An identity that moves, answers and keeps producing new work from its own rules. This page is one.",
-    first: "your logo",
-  },
-];
 
 /* Only facts that are already public on this page. */
 const organisation = {
@@ -70,7 +28,7 @@ const organisation = {
     addressCountry: "IN",
   },
   knowsLanguage: ["en", "te"],
-  knowsAbout: asks.map((a) => a.name),
+  knowsAbout: pillars.flatMap((p) => p.builds.map((b) => b.name)),
 };
 
 export default function Home() {
@@ -82,7 +40,7 @@ export default function Home() {
           __html: JSON.stringify(organisation).replace(/</g, "\\u003c"),
         }}
       />
-      <a className="skip" href="#ask">
+      <a className="skip" href="#pillars">
         Skip to what we build
       </a>
       <Stage />
@@ -133,125 +91,9 @@ export default function Home() {
         </Scene>
 
         <Scene id="pillars">
-          <h2 className="sr">Three pillars</h2>
-          <p className="lead">
-            TLB stands on three pillars. Take one away and it is a different
-            company.
-          </p>
-          <ul className="three">
-            {pillars.map((p) => (
-              <li key={p.id}>
-                <a href={`#${p.id}`}>
-                  <b>
-                    {p.name[0]}
-                    {p.name[1] && <br />}
-                    {p.name[1]}
-                  </b>
-                  <span>{p.line}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <h2 className="sr">Three pillars, and what we build on them</h2>
+          <Pillars />
         </Scene>
-        <Scene id="ai" className="pil">
-          <h2 className="stp">
-            <span>Artificial </span>
-            <span>Intelligence</span>
-          </h2>
-          <div>
-            <p className="lead">
-              Many specialists around one decision. The decision stays yours.
-            </p>
-            <div className="caps">
-              <div>
-                <h3>AI agents</h3>
-                <p>
-                  Read messages and records, prepare the reply, and say when
-                  something looks wrong.
-                </p>
-              </div>
-              <div>
-                <h3>Business automation</h3>
-                <p>
-                  Repeated work runs by itself and stops for a person where it
-                  matters.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Scene>
-        <Scene id="tech" className="pil">
-          <h2>Technology</h2>
-          <div>
-            <p className="lead">
-              The part that carries the load, every day, without being noticed.
-            </p>
-            <div className="caps">
-              <div>
-                <h3>Software systems</h3>
-                <p>
-                  One place for customers, orders, tasks and staff, in place of
-                  scattered sheets.
-                </p>
-              </div>
-              <div>
-                <h3>Digital products</h3>
-                <p>
-                  Websites and web apps that customers can use on any phone.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Scene>
-        <Scene id="cre" className="pil">
-          <h2>Creativity</h2>
-          <div>
-            <p className="lead">
-              The same parts, turned until they surprise you.
-            </p>
-            <div className="caps">
-              <div>
-                <h3>Generative experiences</h3>
-                <p>
-                  Identities, scenes and installations made from rules, so they
-                  never run out.
-                </p>
-              </div>
-              <div>
-                <h3>Content systems</h3>
-                <p>
-                  A repeatable way to plan, write, approve and publish, in
-                  Telugu and English.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Scene>
-
-        <section className="sheet" id="ask">
-          <div className="two">
-            <h2 className="stp">
-              <span>You say it </span>
-              <span>plainly.</span>
-            </h2>
-            <p className="lead">
-              You do not need to know what it is called. These are the five
-              things we build, and what people say just before they need one.
-            </p>
-          </div>
-          <ul className="asks">
-            {asks.map((a) => (
-              <li key={a.name}>
-                <q>{a.said}</q>
-                <div>
-                  <h3>{a.name}</h3>
-                  <p>{a.does}</p>
-                  <small>Start with: {a.first}</small>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
 
         <Scene id="action">
           <h2 className="stp">
@@ -267,51 +109,22 @@ export default function Home() {
             <span>One is rising.</span>
           </h2>
           <p className="lead">
-            Solid metal is live. Glass is still being built. When a project
-            launches, its building turns to metal.
+            Solid metal is live. Glass is still being built.
           </p>
-        </Scene>
-        <section className="sheet" id="projects">
-          {projects
-            .filter((p) => p.featured)
-            .map((p) => (
-              <article className="prj" key={p.slug}>
-                <div className="two">
+          <ul className="cards">
+            {projects
+              .filter((p) => p.featured)
+              .map((p) => (
+                <li key={p.slug}>
+                  <Status project={p} />
                   <h3>{p.title}</h3>
-                  <div>
-                    <Status project={p} />
-                    <p>
-                      {p.problem} {p.answer}
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className="spread"
-                  tabIndex={0}
-                  role="group"
-                  aria-label={`${p.title}: interface and architecture`}
-                >
-                  <Preview project={p} />
-                  <Section project={p} />
-                </div>
-                <Facts project={p} />
-                <Link
-                  className="line"
-                  href={`/work/${p.slug}`}
-                  prefetch={false}
-                >
-                  More about {p.title}
-                </Link>
-              </article>
-            ))}
-        </section>
-
-        <Scene id="lab">
-          <h2 className="stp">
-            <span>Type a name. </span>
-            <span>Raise it.</span>
-          </h2>
-          <Lab />
+                  <p>{p.summary}</p>
+                  <Link className="line" href={`/work/${p.slug}`} prefetch={false}>
+                    {p.title} case study
+                  </Link>
+                </li>
+              ))}
+          </ul>
         </Scene>
 
         <Scene id="people">
@@ -338,6 +151,9 @@ export default function Home() {
             <a href={contact.instagram} target="_blank" rel="noopener">
               Instagram {contact.instagramHandle}
             </a>
+            <Link href="/lab" prefetch={false}>
+              The lab: turn a name into a tower
+            </Link>
           </footer>
         </Scene>
       </main>

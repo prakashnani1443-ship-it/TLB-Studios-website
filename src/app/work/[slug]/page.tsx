@@ -68,7 +68,7 @@ export default async function WorkPage({ params }: PageProps) {
             </ul>
           </section>
           <section>
-            <h2>{project.status === "Planned" ? "Planned tools" : "Built with"}</h2>
+            <h2>Built with</h2>
             <ul>
               {project.tools.map((t) => (
                 <li key={t}>{t}</li>

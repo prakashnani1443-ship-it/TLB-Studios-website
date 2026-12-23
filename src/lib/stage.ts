@@ -11,6 +11,8 @@ export const stage = {
   still: false,
   /** Something changed: draw once more, even while motion is paused. */
   dirty: true,
+  /** Which of the three pillars is being read. */
+  pillar: 0,
   demo: { step: 0, done: false },
   /** Words written in the enquiry form. Each one lights a level. */
   words: 0,
