@@ -256,6 +256,10 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   function frame(now: number) {
     if (stopped) return;
     raf = requestAnimationFrame(frame);
+    if (stage.covered) {
+      counted = 0;
+      return;
+    }
     /* nothing but breath and slow light: every second picture is enough, and each one is sharper */
     const idle =
       mode === REST &&

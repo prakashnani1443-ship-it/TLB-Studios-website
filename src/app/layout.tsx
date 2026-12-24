@@ -3,7 +3,8 @@ import { Anek_Telugu, Ysabeau_Office } from "next/font/google";
 import { site } from "@/lib/site-config";
 import "./globals.css";
 
-/* One family for English and Telugu. Add the "telugu" subset with the first Telugu sentence. */
+/* One family for English and Telugu. The Telugu letters load by themselves when a Telugu word is
+   shown; only the Latin ones are fetched ahead. */
 const upright = Anek_Telugu({ variable: "--font-upright", subsets: ["latin"] });
 /* what a customer says is set in a soft italic; it does not compete with the first screen */
 const italic = Ysabeau_Office({

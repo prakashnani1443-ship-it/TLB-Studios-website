@@ -43,7 +43,7 @@ export default function Chrome() {
         <button type="button" onClick={open}>
           Directory
         </button>
-        <a className="hd" href="#start">
+        <a className="hd" href="#start" data-talk>
           Start a project
         </a>
       </header>
@@ -72,7 +72,9 @@ export default function Chrome() {
           </svg>
           <span>{levels[level].name}</span>
         </button>
-        <a href="#start">Start a project</a>
+        <a href="#start" data-talk>
+          Start a project
+        </a>
       </div>
       <dialog ref={directory} aria-label="Directory">
         <div className="top">

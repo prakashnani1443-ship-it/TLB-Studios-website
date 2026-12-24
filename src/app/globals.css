@@ -42,6 +42,7 @@ html[data-still] {
 }
 html[data-still] * {
   transition: none !important;
+  animation: none !important;
 }
 body {
   font:
@@ -1456,12 +1457,328 @@ source {
   }
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 @media (forced-colors: active) {
   .rail path,
   .dock svg {
     stroke: CanvasText;
+  }
+}
+
+/* the character: a body, an arm that waves and a head with 5 directions by 5 faces */
+.fig {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1500 / 1770;
+}
+.fig::before {
+  content: "";
+  position: absolute;
+  inset: 84% 18% 2%;
+  background: radial-gradient(closest-side, #00d2e866, #00d2e800);
+}
+.fig .bob,
+.fig i,
+.fig .head {
+  position: absolute;
+  inset: 0;
+}
+.fig .bob {
+  animation: bob 4.4s ease-in-out infinite;
+}
+.fig i {
+  background: center / 100% 100% no-repeat;
+}
+.fig .body {
+  background-image: url(/images/agent/body.webp);
+}
+.fig .arm {
+  background-image: url(/images/agent/arm.webp);
+  transform-origin: 63.5% 59.3%;
+  rotate: 92deg;
+  transition: rotate var(--slow) var(--ease);
+}
+.fig .head {
+  inset: 3.39% 20% auto;
+  aspect-ratio: 1;
+  background: url(/images/agent/head.webp) 50% 0 / 500% 500%;
+}
+.fig.wave .arm {
+  rotate: 0deg;
+  animation: wave 0.62s ease-in-out 0.4s 5 alternate;
+}
+@keyframes bob {
+  50% {
+    translate: 0 -2.2%;
+  }
+}
+@keyframes wave {
+  to {
+    rotate: -20deg;
+  }
+}
+
+.bot {
+  position: fixed;
+  z-index: 8;
+  right: calc(var(--g) - 34px);
+  bottom: 2px;
+  width: 138px;
+  transition:
+    width 0.6s var(--ease),
+    right 0.6s var(--ease),
+    bottom 0.6s var(--ease);
+}
+.bot button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.bot button:hover .fig .arm {
+  rotate: 20deg;
+}
+.bot.home {
+  width: clamp(200px, 18vw, 330px);
+  right: calc(var(--g) - 2vw);
+  bottom: 1vh;
+}
+.hey {
+  position: absolute;
+  right: 84%;
+  top: 0;
+  width: 262px;
+  padding: 14px 18px;
+  background: var(--raise);
+  border-right: 2px solid var(--cyan);
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.28;
+  animation: hey 0.5s var(--ease);
+}
+.hey b {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 420;
+  color: var(--soft);
+}
+@keyframes hey {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+
+html:has(.talk[open]) {
+  overflow: hidden;
+}
+dialog.talk {
+  width: min(480px, 100%);
+  margin-left: auto;
+  height: var(--seen, 100dvh);
+  padding: 10px 22px 12px;
+  background: var(--page);
+  border-left: 1px solid var(--edge);
+}
+/* over the character, whose picture is wider than what it shows */
+.talk .top {
+  position: relative;
+  z-index: 1;
+}
+.talk .meet {
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: -26px 0 4px -30px;
+}
+/* nothing to write down yet: the whole place is for the character */
+.talk .meet:not(:has(dd)) {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  margin-left: 0;
+}
+.talk .meet:not(:has(dd)) .fig {
+  width: min(280px, 29vh);
+}
+.talk .meet:not(:has(dd)) dl {
+  display: none;
+}
+.talk dl {
+  align-self: center;
+  padding-top: 14px;
+}
+.talk dl div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.25;
+  animation: hey 0.5s var(--ease);
+}
+.talk dt {
+  color: var(--soft);
+}
+.talk dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+.log p {
+  max-width: 88%;
+  width: fit-content;
+  padding: 10px 14px;
+  background: var(--raise);
+  border-left: 2px solid var(--cyan);
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+.log p:first-child {
+  margin-top: auto;
+}
+.log .me {
+  align-self: flex-end;
+  background: var(--white);
+  color: var(--ink);
+  border: 0;
+}
+.say {
+  padding-top: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.talk .chips button {
+  border: 1px solid var(--edge);
+  padding: 6px 13px;
+  text-align: left;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.talk .chips button:hover {
+  border-color: var(--cyan);
+}
+.chips .line {
+  margin: 0 10px 0 14px;
+}
+.talk form {
+  display: flex;
+  margin-top: 12px;
+  background: var(--well);
+  border-bottom: 1px solid var(--edge);
+}
+.talk form:focus-within {
+  border-color: var(--cyan);
+}
+.talk input {
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: 0;
+  min-height: 52px;
+  padding: 0 14px;
+}
+.talk input::placeholder {
+  color: var(--soft);
+}
+.talk form button {
+  padding: 0 18px;
+  color: var(--warm-lit);
+}
+.talk .note {
+  font-size: 14px;
+  line-height: 1.3;
+  margin-top: 8px;
+}
+@media (max-width: 820px) {
+  /* in the middle of the bottom bar, where no text ever is */
+  .bot {
+    width: 84px;
+    right: calc(50% - 32px);
+    bottom: calc(env(safe-area-inset-bottom) - 6px);
+    z-index: 11;
+  }
+  .bot.home {
+    width: 208px;
+    right: calc(100% - 178px);
+    bottom: calc(var(--up, 50svh) - 14px);
+  }
+  .hey {
+    right: auto;
+    left: 74%;
+    top: -6px;
+    width: 204px;
+    border: 0;
+    border-left: 2px solid var(--cyan);
+    font-size: 17px;
+    padding: 11px 14px;
+  }
+  dialog.talk {
+    border: 0;
+    padding: 4px 16px calc(8px + env(safe-area-inset-bottom));
+  }
+  .talk .meet {
+    grid-template-columns: 158px 1fr;
+  }
+}
+/* a tall phone has room above the lit door */
+@media (max-width: 820px) and (min-height: 780px) {
+  .hey {
+    top: -84px;
+    left: 66%;
+  }
+}
+/* a short phone: the words need the room */
+@media (max-width: 820px) and (max-height: 720px) {
+  .bot.home {
+    width: 168px;
+    right: calc(100% - 146px);
+  }
+  .talk .meet {
+    grid-template-columns: 118px 1fr;
+  }
+}
+/* the keyboard is open: a small face and the last few lines are enough */
+.talk[data-tight] .meet {
+  grid-template-columns: 84px 1fr;
+  margin-top: -40px;
+}
+.talk[data-tight] .meet:not(:has(dd)) .fig {
+  width: 84px;
+}
+.talk[data-tight] dl,
+.talk[data-tight] .note {
+  display: none;
+}
+@media (max-height: 480px) {
+  .bot,
+  .talk .fig {
+    display: none;
   }
 }
 
@@ -1473,6 +1790,7 @@ source {
   .stage,
   .chrome header button,
   .dock,
+  .bot,
   .rail,
   .desk,
   .panel,

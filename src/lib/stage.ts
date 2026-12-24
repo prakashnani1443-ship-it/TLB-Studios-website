@@ -11,6 +11,8 @@ export const stage = {
   still: false,
   /** Something changed: draw once more, even while motion is paused. */
   dirty: true,
+  /** Something opaque lies over the whole scene: no need to draw it. */
+  covered: false,
   /** Which of the three pillars is being read. */
   pillar: 0,
   demo: { step: 0, done: false },
@@ -19,7 +21,7 @@ export const stage = {
   lab: { turn: 0.16, lift: 0, bloom: 0.1, wave: CALM },
 };
 
-export function setStage(change: Partial<Omit<typeof stage, "still" | "dirty">>) {
+export function setStage(change: Partial<Omit<typeof stage, "still" | "dirty" | "covered">>) {
   Object.assign(stage, change, { dirty: true });
 }
 

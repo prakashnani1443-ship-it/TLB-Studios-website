@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Agent from "@/components/agent/Agent";
 import Chrome from "@/components/home/Chrome";
 import Demo from "@/components/home/Demo";
 import Enquiry from "@/components/home/Enquiry";
@@ -45,6 +46,7 @@ export default function Home() {
       </a>
       <Stage />
       <Chrome />
+      <Agent />
       <main>
         <Scene id="arrival">
           <h1 className="stp">
@@ -57,7 +59,7 @@ export default function Home() {
               creative work.
             </p>
             <div className="row">
-              <a className="btn" href="#start">
+              <a className="btn" href="#start" data-talk>
                 Start a project
               </a>
               <a className="line" href="#action">

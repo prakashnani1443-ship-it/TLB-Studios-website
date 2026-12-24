@@ -117,7 +117,6 @@ export function createScenes(light: Light): Scenes {
       glow: [0.35, -0.1],
       seam: (j) => 1.25 * Math.exp(-j * 0.16),
       door: 1.5,
-      people: [[0.62, 3.25, 0.62]],
     },
     think: {
       lay: "deep",
