@@ -9,6 +9,7 @@ export type Word = {
   gapX: number;
   gapY: number;
 };
+const WEIGHT = 640;
 type Piece = string | { gap: number };
 
 function drawWord(
@@ -89,21 +90,21 @@ export function drawWords(
   old?: Words,
 ): Words {
   return {
-    think: drawWord(gl, family, upright ? [["THI"], ["NK"]] : [["THINK"]], 300, old?.think),
+    think: drawWord(gl, family, upright ? [["THI"], ["NK"]] : [["THINK"]], WEIGHT, old?.think),
     learn: drawWord(
       gl,
       family,
       upright ? [["LE"], [{ gap: 1.03 }], ["RN"]] : [["LE", { gap: 1.2 }, "RN"]],
-      330,
+      WEIGHT,
       old?.learn,
     ),
-    build: drawWord(gl, family, [["BU", { gap: upright ? 1 : 0.62 }, "LD"]], 330, old?.build),
+    build: drawWord(gl, family, [["BU", { gap: upright ? 1 : 0.62 }, "LD"]], WEIGHT, old?.build),
   };
 }
 
 /** The word is drawn in the page's own typeface, so that has to be here first. */
 export const wordFont = (family: string) =>
   Promise.race([
-    Promise.all([300, 330].map((w) => document.fonts.load(`${w} 100px ${family}`, "THINKLEARBUD"))),
+    document.fonts.load(`${WEIGHT} 100px ${family}`, "THINKLEARBUD"),
     new Promise((done) => setTimeout(done, 2500)),
   ]);

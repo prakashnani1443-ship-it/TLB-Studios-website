@@ -105,11 +105,11 @@ export default function Home() {
 
         <Scene id="works">
           <h2 className="stp">
-            <span>One stands. </span>
-            <span>One is rising.</span>
+            <span>One is </span>
+            <span>rising now.</span>
           </h2>
           <p className="lead">
-            Solid metal is live. Glass is still being built.
+            It is still glass. It turns to metal the day it is in use.
           </p>
           <ul className="cards">
             {projects

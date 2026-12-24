@@ -6,7 +6,7 @@ export const levels = [
   { id: "build", name: "Build", about: "Intelligence becomes a working system" },
   { id: "pillars", name: "Three pillars", about: "What we build, and what people say first" },
   { id: "action", name: "In action", about: "Four businesses, one way of working" },
-  { id: "works", name: "Projects", about: "Metal is in use, glass is being built" },
+  { id: "works", name: "Projects", about: "Glass is still being built" },
   { id: "people", name: "People", about: "Warm light means a person" },
   { id: "start", name: "Start", about: "Every word raises a level" },
 ];

@@ -83,7 +83,7 @@ export function createLayouts(slices: number, pillar: number[]) {
       });
 
   /** How far apart things stand. Closer together on an upright phone. */
-  const spread = { pillars: 8, works: 8.6 };
+  const spread = { pillars: 8 };
 
   /* The slow wave that runs through every monument. It never touches the front
      blade, which is always the exact mark. */
@@ -194,14 +194,13 @@ export function createLayouts(slices: number, pillar: number[]) {
       }
       return forward(tube(w, t * (1 + 2 * on), PX - 0.6, PY - 0.35, 0.98 + 0.12 * on, 4 * NL));
     },
-    /* solid metal is live, glass is still being built */
+    /* a tower that is still being built is glass */
     works: ({ j, k, v }) => {
-      if (j < 5) return stack(j, v, 1.7, 0, 0, 0.15, 0.3);
-      const n = Math.min(j - 5, 3);
-      const on = j < 9 && k % 4 === 1;
+      const n = Math.min(j, 5);
+      const on = j < 6 && k % 4 === 1;
       const depth = 1.35;
       return {
-        p: [spread.works, levelY(n), lerp(-depth, depth, v) + 0.1],
+        p: [0, levelY(n), lerp(-depth, depth, v) + 0.1],
         q: NO_TURN,
         s: 1,
         r: on ? 0.48 : 0,
@@ -253,7 +252,6 @@ export function createLayouts(slices: number, pillar: number[]) {
       j < 3
         ? [0, (Y0 + (CH + 0.12 * pillar[1]) * j) * STOUT, 2.4 * pillar[1], 1.8, STOUT]
         : null,
-    works: (j) => (j < 4 ? [0, levelY(j), 0, 1.7, 1] : null),
     lab: (j) => [0, levelY(j) + 0.9 * j * stage.lab.lift, 0, 1.6, 1],
   };
 
@@ -263,10 +261,7 @@ export function createLayouts(slices: number, pillar: number[]) {
       tower: [[0, 0, towerDepth(0)]],
       deep: [[0, -1.2, deepDepth(0)]],
       three: [[0, 2.4 * pillar[1], 1.8]],
-      works: [
-        [0, 0, 1.7],
-        [spread.works, 0.1, 1.35],
-      ],
+      works: [[0, 0.1, 1.35]],
       lab: [[0, 0, 1.8]],
       nave: [],
     })[lay] as V3[];

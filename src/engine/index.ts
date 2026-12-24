@@ -179,8 +179,6 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
   function size() {
     upright = innerWidth < innerHeight * 0.9;
     spread.pillars = upright ? 6.4 : 8.2;
-    spread.works = upright ? 6.4 : 8.6;
-    scenes.works.target[0] = spread.works / 2;
     /* a short phone needs the lower part for the words */
     const short = innerHeight < 740;
     scenes.pillars.distM = short ? 54 : 42;
@@ -469,7 +467,7 @@ function build(host: HTMLElement, fail: End): (() => void) | null {
         low = level === 0 ? door * -1.1 : (seams[level - 1] ?? 0) * dress;
         high = (seams[level] ?? 0) * dress;
         const loosePart = near.loose === "found" && (q.j > 1 || q.k >= KEPT);
-        if (loosePart || (near.lay === "works" && q.j > 4)) low = high = 0;
+        if (loosePart || near.lay === "works") low = high = 0;
       }
       if (near.lay === "three" && q.j % 3 === 0) {
         const turn = (((q.j / 3) | 0) + q.v) / 4 * 2 * PI;

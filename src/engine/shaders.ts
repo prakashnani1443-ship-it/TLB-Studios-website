@@ -7,7 +7,7 @@ const COMMON = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 uniform mat4 VP;uniform vec3 eye;uniform vec4 look;/* day, fog, time, floor */uniform vec4 frame;/* 1/w,1/h, glow x, glow y */uniform float pxk;
 #define day look.x
-const vec3 CY=vec3(0.,.50,.64),WARM=vec3(1.,.72,.40);
+const vec3 CY=vec3(0.,.50,.64),WARM=vec3(1.,.30,.05);
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);uvec2 q=uvec2(ivec2(i)+32768);
 #define hh(a,b) (float(((q.x+a)*1597334677u^(q.y+b)*3812015801u)*(((q.x+a)*1597334677u^(q.y+b)*3812015801u)>>15|1u)&0xffffu)/65535.)
 return mix(mix(hh(0u,0u),hh(1u,0u),f.x),mix(hh(0u,1u),hh(1u,1u),f.x),f.y);}
@@ -15,8 +15,8 @@ return mix(mix(hh(0u,0u),hh(1u,0u),f.x),mix(hh(0u,1u),hh(1u,1u),f.x),f.y);}
 vec4 put(vec3 c,float a){c=max(c,0.);return vec4(sqrt(c/(1.+max(c.r,max(c.g,c.b))))*a,a);}
 vec3 take(vec3 c){c*=c;return c/max(.004,1.-max(c.r,max(c.g,c.b)));}
 vec3 bg(vec2 s){vec2 d=(s-frame.zw)*vec2(1.15,1.);float g=exp(-dot(d,d)*1.9);
- vec3 n=vec3(.0036,.0112,.0215)+vec3(.010,.040,.072)*g+vec3(.003,.022,.036)*exp(-dot(d*vec2(.7,2.6),d*vec2(.7,2.6))*2.2);
- vec3 w=mix(vec3(.0070,.031,.060),vec3(.0048,.019,.038),smoothstep(-.2,1.,s.y))+vec3(.012,.045,.092)*exp(-dot(d*vec2(.75,1.1),d*vec2(.75,1.1))*1.1);return mix(n,w,day);}
+ vec3 n=vec3(.0029,.0097,.0323)+vec3(.0097,.0324,.1080)*g+vec3(.0049,.0162,.0540)*exp(-dot(d*vec2(.7,2.6),d*vec2(.7,2.6))*2.2);
+ vec3 w=mix(vec3(.0081,.0270,.0900),vec3(.0051,.0171,.0570),smoothstep(-.2,1.,s.y))+vec3(.0124,.0414,.1380)*exp(-dot(d*vec2(.75,1.1),d*vec2(.75,1.1))*1.1);return mix(n,w,day);}
 `;
 const LIGHTING = `
 #ifdef LITE
@@ -27,12 +27,12 @@ const LIGHTING = `
 uniform sampler2DShadow sh;uniform mat4 SM;uniform vec3 sun;uniform float clip;
 float box(vec3 d,vec3 c,vec3 u,vec2 h,float r){float k=dot(d,c);if(k<.02)return 0.;vec3 t=d/k;vec3 v=cross(c,u);vec2 q=abs(vec2(dot(t,u),dot(t,v)));vec2 e=smoothstep(h+r,max(h-r,0.),q);return e.x*e.y*(h.x/(h.x+r*.6));}
 vec3 env(vec3 d,float r){vec3 n=vec3(0),w=n;
- if(day<.995){n=mix(vec3(.006,.022,.042),vec3(.018,.050,.086),smoothstep(-.3,1.,d.y));
+ if(day<.995){n=mix(vec3(.0057,.0189,.0630),vec3(.0116,.0387,.1290),smoothstep(-.3,1.,d.y));
  n+=vec3(.90,.96,1.)*7.*box(d,normalize(vec3(.12,1.,.25)),normalize(vec3(1.,-.12,0.)),vec2(.16,1.5),r);
  n+=vec3(.78,.92,1.)*7.*box(d,normalize(vec3(-1.,.28,.30)),normalize(vec3(.3,0.,1.)),vec2(.09,1.3),r);
  n+=vec3(.86,.95,1.)*4.5*box(d,normalize(vec3(.9,.2,-.55)),normalize(vec3(.55,0.,.9)),vec2(.14,1.2),r);
  n+=vec3(.70,.88,1.)*.52*box(d,normalize(vec3(-.35,.42,1.)),normalize(vec3(1.,0.,.35)),vec2(.75,.42),r+.45);}
- if(day>.005){w=mix(vec3(.014,.042,.076),vec3(.075,.180,.290),smoothstep(-.45,.8,d.y+.25*d.x));
+ if(day>.005){w=mix(vec3(.0103,.0342,.1140),vec3(.0391,.1305,.4350),smoothstep(-.45,.8,d.y+.25*d.x));
  w*=1.-.86*box(d,normalize(vec3(-.8,.25,.7)),normalize(vec3(.7,0.,.8)),vec2(.34,2.),r+.06);
  w*=1.-.8*box(d,normalize(vec3(.9,.5,.5)),normalize(vec3(.5,0.,-.9)),vec2(.22,2.),r+.06);
  w+=vec3(.88,.96,1.)*8.*box(d,normalize(vec3(.1,1.,.3)),vec3(1,0,0),vec2(.12,1.4),r)+vec3(.86,.95,1.)*7.*box(d,normalize(vec3(-.75,.35,.62)),normalize(vec3(.62,0.,.75)),vec2(.07,1.6),r)+vec3(.74,.90,1.)*4.*box(d,normalize(vec3(.62,.1,.78)),normalize(vec3(.78,0.,-.62)),vec2(.05,1.6),r);}
@@ -97,7 +97,7 @@ export const BLADE_FRAG = FRAG_HEAD + LIGHTING + `void main(){vec3 V=normalize(e
  /* brushed metal: light runs across the grain in a soft band, and each arm catches it at its own angle */
  float th=dot(A,normalize(sun+normalize(V+(P-vec3(0,4,0))*vec3(.05,.09,.05)))),tk=dot(A,normalize(vec3(.35,.75,.2)+V));
  c+=F*(1.-gls)*occ*ao*(1.+gr*1.1)*(sc2*mix(.45,1.,shv)*pow(max(0.,1.-th*th),20.)*mix(.38,.13,day)+vec3(.55,.80,1.)*pow(max(0.,1.-tk*tk),9.)*.10);
- c+=mix(vec3(.006,.021,.040),vec3(.008,.022,.038),day)*(.5+.5*n.y)*ao;c*=1.+gr*.34*(1.-gls);
+ c+=mix(vec3(.0054,.0180,.0600),vec3(.0051,.0171,.0570),day)*(.5+.5*n.y)*ao;c*=1.+gr*.34*(1.-gls);
  /* a thin cold rim from behind, only where the metal turns away */
  c+=vec3(.42,.66,.90)*.40*pow(1.-clamp(dot(n,V),0.,1.),3.5)*smoothstep(.05,.8,dot(n,normalize(vec3(.75,.45,-.55))))*mix(.25,1.,occ)*(1.-gls)*(1.-.6*day);
  /* the joint lights the two faces it separates */
@@ -121,8 +121,8 @@ export const FLOOR_FRAG = COMMON + LIGHTING + `in vec3 P;out vec4 col;uniform sa
  pool=min(pool,1.);float shv=day<.01&&pool<.02?1.:shadow(P,mix(.0045,.011,day),TAPS*2)*gobo(P);
  /* large stone slabs, jointed like the logo: at 45 degrees */
  vec2 q=mat2(.7071,-.7071,.7071,.7071)*P.xz/4.25;vec2 e=abs(fract(q)-.5);float w=fwidth(q.x)+fwidth(q.y),jn=(1.-smoothstep(.0,.006+w,.5-max(e.x,e.y)))*(1.-smoothstep(.03,.16,w));
- vec3 n=vec3(.0032,.0092,.0170)*(1.+g)+pool*vec3(.0095,.027,.045)*(.9+.2*g)*mix(.06,1.,shv)+r*(.28+.45*f)*(.8+.2*g);n*=(1.-touch)*(1.-.30*jn);
- vec3 d=mix(vec3(.0062,.027,.052),vec3(.0165,.062,.116),shv)*(.94+.05*g);d+=r*(.10+.30*f);d*=(1.-.10*jn)*(1.-.8*touch);
+ vec3 n=vec3(.0023,.0077,.0255)*(1.+g)+pool*vec3(.0061,.0203,.0675)*(.9+.2*g)*mix(.06,1.,shv)+r*(.28+.45*f)*(.8+.2*g);n*=(1.-touch)*(1.-.30*jn);
+ vec3 d=mix(vec3(.0070,.0234,.0780),vec3(.0157,.0522,.1740),shv)*(.94+.05*g);d+=r*(.10+.30*f);d*=(1.-.10*jn)*(1.-.8*touch);
  float fog=1.-exp(-pow(dist*look.y*1.15,2.));col=put(mix(mix(n,d,day),bg(sc),max(fog,smoothstep(60.,130.,length(P.xz)))),1.);}`;
 export const QUAD_VERT = COMMON + `layout(location=0)in vec2 c;out vec2 u;uniform vec4 rect;uniform vec4 org;uniform float mode;void main(){u=c*.5+.5;if(mode<.5)gl_Position=vec4(c,.9999,1);else if(mode<1.5)gl_Position=vec4(rect.xy+c*rect.zw,.9998,1);else gl_Position=VP*vec4(org.xyz+vec3(c.x*rect.z,(c.y*.5+.5)*2.*rect.w,0),1);}`;
 export const BACKDROP_FRAG = COMMON + `in vec2 u;out vec4 col;void main(){col=put(bg(u*2.-1.),1.);}`;

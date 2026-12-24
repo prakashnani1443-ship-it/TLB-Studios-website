@@ -4,7 +4,7 @@ import type { Project } from "@/lib/projects";
 
 /** Solid mark: standing. Outlined mark: not finished. */
 export function Status({ project }: { project: Project }) {
-  const stands = project.floors.every((f) => f.built) || project.status === "Live";
+  const stands = project.floors.every((f) => f.built);
   const mark = "M5 17 15 7 25 17";
   return (
     <p className="status">
@@ -56,56 +56,10 @@ export function Facts({ project }: { project: Project }) {
   );
 }
 
-const rows = [
-  ["Website", "Sample client A", "30 Jan", "Active"],
-  ["Reels, first batch", "Sample client A", "12 Feb", "Active"],
-  ["Stock sheet", "Sample client B", "No date", "On hold"],
-  ["Logo files", "Sample client C", "4 Jan", "Completed"],
-];
-
 /* Drawn interfaces with sample content. Each one is labelled under the picture. */
 const screens: Record<string, ReactNode> = {
-  "tlb-os": (
-    <div className="ui" aria-hidden="true">
-      <div className="side">
-        <b>TLB-OS</b>
-        <span>Dashboard</span>
-        <span className="now">Projects</span>
-        <span>Clients</span>
-        <span>Tasks</span>
-        <span>Settings</span>
-      </div>
-      <div className="main">
-        <b>Projects</b>
-        <div className="fl">
-          <span>Search projects</span>
-          <span>All statuses</span>
-          <span className="opt">All clients</span>
-          <span className="opt">Newest first</span>
-        </div>
-        <table>
-          <tbody>
-            <tr>
-              <th>Project</th>
-              <th className="opt">Client</th>
-              <th>Due</th>
-              <th>Status</th>
-            </tr>
-            {rows.map(([name, client, due, status]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td className="opt">{client}</td>
-                <td>{due}</td>
-                <td>{status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  ),
   "content-creation-automation": (
-    <div className="ui lt" aria-hidden="true">
+    <div className="ui" aria-hidden="true">
       <div className="pane">
         <b>Title</b>
         <div className="box">Five ways to look after a wooden table</div>

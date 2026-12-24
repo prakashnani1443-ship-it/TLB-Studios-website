@@ -38,9 +38,9 @@ const tile = (size, rx = 54) =>
   );
 
 async function font(weight) {
-  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@${weight}`)).text();
+  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@${weight}`)).text();
   const url = css.match(/url\((https:[^)]+\.ttf)\)/)[1];
-  return { name: "Ysabeau", weight, style: "normal", data: await (await fetch(url)).arrayBuffer() };
+  return { name: "Anek", weight, style: "normal", data: await (await fetch(url)).arrayBuffer() };
 }
 
 /* The first scene of the site, with its headline. */
@@ -49,17 +49,17 @@ const text = (left, top, fontSize, fontWeight, words, style) =>
   h("div", { position: "absolute", left, top, fontSize, fontWeight, ...style }, words);
 const og = h(
   "div",
-  { width: 1200, height: 630, position: "relative", background: "#06111b", color: "#edf4f8", fontFamily: "Ysabeau" },
+  { width: 1200, height: 630, position: "relative", background: "#051024", color: "#f1f5fb", fontFamily: "Anek" },
   [
     h("img", { position: "absolute", left: 0, top: -90 }, undefined, {
       width: 1200, height: 750, src: `data:image/jpeg;base64,${scene.toString("base64")}`,
     }),
     h("img", { position: "absolute", left: 60, top: 50 }, undefined, {
-      width: 44, height: 43, src: svg("24 24 72 70", mark(16).replace(CYAN, "#edf4f8").replace("#fff", "#edf4f8")),
+      width: 44, height: 43, src: svg("24 24 72 70", mark(16).replace(CYAN, "#f1f5fb").replace("#fff", "#f1f5fb")),
     }),
     text(120, 50, 32, 600, "TLB Studios"),
-    text(56, 236, 106, 200, "We build AI", { letterSpacing: -4 }),
-    text(168, 332, 106, 200, "for business", { letterSpacing: -4 }),
+    text(56, 226, 96, 600, "We build AI", { letterSpacing: -2.4 }),
+    text(120, 320, 96, 600, "for business", { letterSpacing: -2.4 }),
     text(60, 506, 31, 400, "AI agents, business software"),
     text(60, 544, 31, 400, "and generative creative work"),
   ],
@@ -70,5 +70,5 @@ await write("icon-512.png", await tile(512));
 await write("icon-192.png", await tile(192));
 await write("apple-touch-icon.png", await tile(180, 0));
 await write("favicon.ico", await toIco(await Promise.all([48, 32, 16].map((s) => tile(s)))));
-await write("images/brand/og-image.png", await png(og, 1200, 630, await Promise.all([200, 400, 600].map(font))));
+await write("images/brand/og-image.png", await png(og, 1200, 630, await Promise.all([400, 600].map(font))));
 console.log("Brand assets written to public/");

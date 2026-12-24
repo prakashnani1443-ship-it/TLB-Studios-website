@@ -1,22 +1,23 @@
-/* The design system. One blue at four depths, white to read, cyan for the machine,
-   warm light for a person. Corners are square and nothing casts a shadow: depth is
+/* The design system. One navy at four depths, white to read, cyan for the machine,
+   orange for a person: what you press, what you approve, the open door. Corners are square and nothing casts a shadow: depth is
    only ever a lighter blue. */
 :root {
   /* depth: the air of the scenes, a page of text, what lies on it, what is cut into it */
-  --night: #06111b;
-  --page: #0a1e2d;
-  --raise: #112d41;
-  --well: #071724;
+  --night: #051024;
+  --page: #0a1a36;
+  --raise: #12284c;
+  --well: #06122a;
   /* reading */
-  --white: #edf4f8;
-  --soft: #abc2d0;
-  --ink: #06111b;
+  --white: #f1f5fb;
+  --soft: #a9bbd6;
+  --ink: #051024;
   /* rules between things, and the edge of a thing */
-  --line: #9fd0ea33;
-  --edge: #9fd0ea85;
+  --line: #a9c4f033;
+  --edge: #a9c4f085;
   /* meaning */
   --cyan: #00d2e8;
-  --warm: #ffe3b8;
+  --warm: #ff6a2b;
+  --warm-lit: #ff8a54;
   /* space */
   --g: clamp(20px, 3.4vw, 56px);
   --gap: clamp(20px, 3vw, 52px);
@@ -44,9 +45,8 @@ html[data-still] * {
 }
 body {
   font:
-    450 clamp(17px, 1.25vw, 20px)/1.42 var(--font-upright),
-    Optima,
-    Candara,
+    420 clamp(17px, 1.25vw, 20px)/1.42 var(--font-upright),
+    "Segoe UI",
     sans-serif;
   color: var(--white);
   overflow-x: clip;
@@ -145,7 +145,7 @@ header::before {
   position: absolute;
   inset: 0 0 -12px;
   z-index: -1;
-  background: linear-gradient(#06111bd9, #06111b99 45%, #06111b00);
+  background: linear-gradient(#051024d9, #05102499 45%, #05102400);
 }
 .rail {
   position: fixed;
@@ -222,9 +222,9 @@ section {
 /* one voice, two extremes: hairline letters the size of a wall, and a firm small hand beside them */
 h1,
 h2 {
-  font-weight: 200;
-  letter-spacing: -0.032em;
-  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
 }
 h1 span,
 h2 span {
@@ -237,7 +237,7 @@ h2 span {
   margin-left: 0.53em;
 }
 h1 {
-  font-size: clamp(58px, 9.7vw, 190px);
+  font-size: clamp(58px, 9.2vw, 180px);
 }
 #works h2 {
   font-size: clamp(44px, 5.4vw, 104px);
@@ -251,8 +251,8 @@ h3 {
 }
 .lead {
   font-size: clamp(21px, 1.95vw, 32px);
-  line-height: 1.24;
-  font-weight: 390;
+  line-height: 1.28;
+  font-weight: 400;
   max-width: 31ch;
   text-wrap: pretty;
 }
@@ -269,14 +269,14 @@ h3 {
   min-height: 52px;
   padding: 0 26px;
   border: 0;
-  background: var(--white);
+  background: var(--warm);
   color: var(--ink);
   font-weight: 650;
   text-decoration: none;
   transition: background var(--fast) var(--ease);
 }
 .btn:hover {
-  background: var(--cyan);
+  background: var(--warm-lit);
 }
 .line {
   background: none;
@@ -362,7 +362,7 @@ h3 {
   border-top: 1px solid currentColor;
 }
 .tags .think {
-  background: #06111bd9;
+  background: #051024d9;
   padding: 5px 12px 5px 30px;
   translate: 0 -5px;
 }
@@ -393,8 +393,8 @@ h3 {
   border-color: var(--cyan);
 }
 .three h3 {
-  font-size: clamp(28px, 2.75vw, 52px);
-  font-weight: 230;
+  font-size: clamp(26px, 2.5vw, 47px);
+  font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 1;
   white-space: nowrap;
@@ -422,7 +422,7 @@ h3 {
 .three h4 {
   font-size: inherit;
   font-weight: 700;
-  margin-top: 5px;
+  margin-top: 9px;
 }
 
 /* demonstration */
@@ -619,14 +619,14 @@ h3 {
 }
 .cards .status {
   font-size: 17px;
-  margin: 0;
+  margin: 0 0 6px;
 }
 .cards .status svg {
   width: 26px;
 }
 .cards h3 {
-  font-size: clamp(34px, 3vw, 54px);
-  font-weight: 230;
+  font-size: clamp(30px, 2.7vw, 48px);
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.05;
   margin: 6px 0 8px;
@@ -648,7 +648,7 @@ h3 {
   font-weight: 700;
   font-size: clamp(19px, 1.5vw, 24px);
   line-height: 1.15;
-  margin-bottom: 8px;
+  margin: 14px 0 8px;
 }
 .status svg {
   width: 34px;
@@ -687,86 +687,29 @@ figcaption {
 .ui {
   flex: 1;
   background: var(--raise);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.35;
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 1fr 1fr;
   min-height: 420px;
 }
-.ui .side {
-  border-right: 1px solid var(--line);
-  padding: 20px 16px;
-  display: grid;
-  gap: 13px;
-  align-content: start;
-  color: var(--soft);
-}
-.ui .side b {
-  color: var(--white);
-  font-size: 17px;
-  margin-bottom: 8px;
-}
-.ui .side .now {
-  color: var(--white);
-  font-weight: 650;
-}
-.ui .main {
-  padding: 20px 22px;
-}
-.ui .main > b {
-  font-size: 22px;
-  font-weight: 600;
-  display: block;
-  margin-bottom: 14px;
-}
-.ui table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.ui th,
-.ui td {
-  text-align: left;
-  padding: 10px 12px 10px 0;
-  border-bottom: 1px solid var(--line);
-  font-weight: 450;
-  vertical-align: top;
-}
-.ui th {
-  color: var(--soft);
-  font-size: 14px;
-}
-.ui .fl {
-  display: flex;
-  gap: 8px 20px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  color: var(--soft);
-}
-.ui .fl span {
-  border-bottom: 1px solid var(--edge);
-  padding-bottom: 3px;
-}
-.ui.lt {
-  font-size: 17px;
-  grid-template-columns: 1fr 1fr;
-}
-.ui.lt .pane {
+.ui .pane {
   padding: 22px;
   border-right: 1px solid var(--line);
 }
-.ui.lt .pane:last-child {
+.ui .pane:last-child {
   border: 0;
 }
-.ui.lt b {
+.ui b {
   font-size: 17px;
   font-weight: 700;
   display: block;
   margin: 0 0 6px;
 }
-.ui.lt p {
+.ui p {
   margin-bottom: 20px;
 }
-.ui.lt .box {
+.ui .box {
   background: var(--well);
   border-bottom: 1px solid var(--edge);
   padding: 10px 12px;
@@ -848,7 +791,7 @@ figcaption {
   border: 0;
   border-bottom: 1px solid currentColor;
   font-size: clamp(30px, 3.2vw, 50px);
-  font-weight: 220;
+  font-weight: 500;
   letter-spacing: -0.02em;
   padding: 2px 0;
   width: 100%;
@@ -906,7 +849,7 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   height: 92px;
   resize: none;
-  background: #071724d9;
+  background: #06122ad9;
   border: 0;
   border-bottom: 1px solid var(--edge);
   padding: 12px 14px;
@@ -969,8 +912,8 @@ dialog button {
   grid-template-columns: 1.1fr 1fr;
   align-items: baseline;
   text-decoration: none;
-  font-weight: 200;
-  font-size: min(6.4vh, 58px);
+  font-weight: 600;
+  font-size: min(5.6vh, 50px);
   line-height: 1.1;
   letter-spacing: -0.02em;
   border-top: 1px solid var(--line);
@@ -1048,8 +991,8 @@ dialog button {
 }
 .lists h2,
 .onward h2 {
-  font-size: clamp(28px, 2.9vw, 52px);
-  font-weight: 230;
+  font-size: clamp(26px, 2.6vw, 46px);
+  font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1.05;
 }
@@ -1160,16 +1103,13 @@ dialog button {
   .stp span:nth-child(3) {
     margin-left: 0.25em;
   }
-  h2 {
-    font-weight: 235;
-  }
   h1 {
-    font-size: 16.6vw;
-    line-height: 0.86;
+    font-size: 14.6vw;
+    line-height: 0.94;
   }
   h2 {
-    font-size: 17vw;
-    line-height: 0.86;
+    font-size: 14.8vw;
+    line-height: 0.94;
   }
   .lead {
     font-size: 21px;
@@ -1230,7 +1170,7 @@ dialog button {
     margin-top: 11px;
   }
   .three h4 {
-    margin-top: 2px;
+    margin-top: 6px;
   }
   .three li:not(.on) .open {
     position: absolute;
@@ -1274,10 +1214,10 @@ dialog button {
     justify-content: flex-end;
   }
   #action h2 {
-    font-size: 9.6vw;
+    font-size: 8.4vw;
     line-height: 1;
     margin-bottom: auto;
-    max-width: 8.4ch;
+    max-width: 10.5ch;
   }
   #action h2 span {
     display: inline;
@@ -1322,8 +1262,8 @@ dialog button {
     display: grid;
   }
   .steps b {
-    font-size: 24px;
-    font-weight: 300;
+    font-size: 22px;
+    font-weight: 600;
   }
   .steps b::after {
     content: attr(data-l);
@@ -1407,21 +1347,11 @@ dialog button {
     grid-template-columns: 1fr;
     min-height: 430px;
   }
-  .ui .side,
-  .ui .opt {
-    display: none;
-  }
-  .ui .main {
-    padding: 18px 16px;
-  }
-  .ui.lt {
-    grid-template-columns: 1fr;
-  }
-  .ui.lt .pane {
+  .ui .pane {
     padding: 16px;
     border: 0;
   }
-  .ui.lt .pane p {
+  .ui .pane p {
     margin-bottom: 10px;
   }
   .sec {
@@ -1477,7 +1407,7 @@ dialog button {
     overflow: hidden;
   }
   .doc textarea {
-    height: 84px;
+    height: 106px;
   }
   .open > p,
   #works .lead {

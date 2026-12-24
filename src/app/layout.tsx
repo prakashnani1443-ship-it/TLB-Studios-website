@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Ysabeau_Office } from "next/font/google";
+import { Anek_Telugu, Ysabeau_Office } from "next/font/google";
 import { site } from "@/lib/site-config";
 import "./globals.css";
 
-const upright = Ysabeau_Office({ variable: "--font-upright", subsets: ["latin"] });
-/* the italic is only used further down the page, so it does not compete with the first screen */
+/* One family for English and Telugu. Add the "telugu" subset with the first Telugu sentence. */
+const upright = Anek_Telugu({ variable: "--font-upright", subsets: ["latin"] });
+/* what a customer says is set in a soft italic; it does not compete with the first screen */
 const italic = Ysabeau_Office({
   variable: "--font-italic",
   subsets: ["latin"],
@@ -55,7 +56,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#06111b",
+  themeColor: "#051024",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
