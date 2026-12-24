@@ -5,6 +5,7 @@
 // Nothing is sent or stored from this page.
 import { useEffect, useRef, useState } from "react";
 import { contact, whatsappLink } from "@/lib/site-config";
+import { count } from "@/lib/count";
 import { stage } from "@/lib/stage";
 import Figure from "./Figure";
 import { type Brief, type Lang, chips, copy, hear, letter, nextStep, steps } from "./talk";
@@ -108,6 +109,7 @@ export default function Agent() {
   useEffect(() => {
     if (!open || greeted.current) return;
     greeted.current = true;
+    count("opened");
     void say(copy("en").hello, []);
   }, [open]);
 
@@ -118,6 +120,8 @@ export default function Agent() {
     const speak: Lang = /[\u0c00-\u0c7f]/.test(said) && !chosen ? "te" : lang;
     setLang(speak);
     const heard = hear(said, brief, speak, chosen);
+    const next = nextStep(heard.brief);
+    if (next !== step) count(next ?? "finished");
     setBrief(heard.brief);
     setText("");
     void say(heard.say, [...all.current, { me: true, text: said }]);
@@ -187,11 +191,12 @@ export default function Agent() {
               ))}
               {!step && (
                 <>
-                  <a className="btn" href={whatsappLink(letter(brief, lang))} target="_blank" rel="noopener">
+                  <a className="btn" href={whatsappLink(letter(brief, lang))} target="_blank" rel="noopener" onClick={() => count("whatsapp")}>
                     Send on WhatsApp
                   </a>
                   <a
                     className="line"
+                    onClick={() => count("email")}
                     href={`mailto:${contact.email}?subject=${encodeURIComponent("A project for TLB")}&body=${encodeURIComponent(letter(brief, lang))}`}
                   >
                     Email
@@ -222,8 +227,8 @@ export default function Agent() {
           </form>
           <p className="note">
             {lang === "te"
-              ? "ముందే రాసిన జవాబులు, live AI కాదు. మీరు WhatsApp లో పంపేదాకా ఏదీ ఎక్కడికీ వెళ్ళదు."
-              : "Written answers, not live AI. Nothing leaves this page until you send it."}
+              ? "ముందే రాసిన జవాబులు, live AI కాదు. మీరు పంపేదాకా మీ జవాబులు ఈ page దాటి వెళ్ళవు."
+              : "Written answers, not live AI. Your answers stay on this page until you send them."}
           </p>
         </div>
       </dialog>

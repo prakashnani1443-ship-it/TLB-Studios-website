@@ -67,7 +67,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-scroll-behavior="smooth"
       className={`${upright.variable} ${italic.variable}`}
     >
-      <body>{children}</body>
+      <body>{children}
+        {/* visitor counts; the file exists only on the live site, once Web Analytics is on in Vercel */}
+        {process.env.VERCEL_ENV === "production" && <script defer src="/_vercel/insights/script.js" />}
+      </body>
     </html>
   );
 }
